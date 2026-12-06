@@ -19,7 +19,12 @@
             </div>
           </div>
         </div>
-        <span id="status-badge" class="badge safe" role="status">READY</span>
+        <div class="header-right">
+          <button type="button" id="theme-toggle-btn" class="theme-btn" title="Toggle light or dark theme" aria-label="Toggle theme">
+            Dark
+          </button>
+          <span id="status-badge" class="badge safe" role="status">✓ Ready</span>
+        </div>
       </header>
 
       <section class="score-panel" id="score-panel">
@@ -96,7 +101,7 @@
       </section>
 
       <footer class="feedback-bar">
-        <span class="ai-note" id="ai-disclaimer">AI can be wrong · Verify important actions</span>
+        <span class="ai-note" id="ai-disclaimer">ℹ AI can be wrong · Always verify important actions</span>
         <div class="fb-group" id="popup-feedback-group">
           <button type="button" class="fb-btn" data-fb="helpful">Helpful</button>
           <button type="button" class="fb-btn" data-fb="not-helpful">Not helpful</button>

@@ -67,14 +67,15 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
 
     const copy = getRiskCopy(effectiveLevel);
     const isHigh = effectiveLevel === 'high';
-    const accent = isSafe ? '#6fcf8a' : isHigh ? '#f2877b' : '#e3b55b';
-    const accentSoft = isSafe
-      ? 'rgba(111, 207, 138, 0.12)'
+    const statusBg = isSafe ? '#ECFDF5' : isHigh ? '#FEF2F2' : '#FFFBEB';
+    const statusFg = isSafe ? '#047857' : isHigh ? '#B91C1C' : '#B45309';
+    const statusBorder = isSafe ? '#A7F3D0' : isHigh ? '#FECACA' : '#FDE68A';
+    const statusIcon = isSafe ? '✓' : '⚠';
+    const statusPhrase = isSafe
+      ? 'No strong scam signals detected'
       : isHigh
-        ? 'rgba(242, 135, 123, 0.12)'
-        : 'rgba(227, 181, 91, 0.12)';
-    const badgeColor = accent;
-    const statusIcon = isSafe ? '🛡️' : isHigh ? '⚠️' : '❓';
+        ? 'High risk — likely scam'
+        : 'Caution — verify before acting';
 
     const style = document.createElement('style');
     style.textContent = `
@@ -84,23 +85,25 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         right: 18px;
         bottom: 18px;
         z-index: 2147483646;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-family: Inter, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       }
       .pill-wrap {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        background: #1d2025;
-        border: 1px solid ${accent};
-        border-radius: 4px;
-        padding: 7px 10px 7px 12px;
+        gap: 8px;
+        background: #FFFFFF;
+        border: 1px solid ${statusBorder};
+        border-left: 4px solid ${statusFg};
+        border-radius: 12px;
+        padding: 8px 11px 8px 13px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
       }
       .pill-btn {
         background: transparent;
         border: none;
-        color: #e7e9ec;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 12px;
+        color: #0F172A;
+        font-family: inherit;
+        font-size: 12.5px;
         font-weight: 600;
         cursor: pointer;
         padding: 0;
@@ -108,30 +111,35 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         align-items: center;
         gap: 6px;
       }
+      .pill-dot {
+        color: ${statusFg};
+        font-weight: 700;
+      }
       .pill-close {
         background: transparent;
         border: none;
-        color: #8a919b;
-        font-size: 13px;
+        color: #475569;
+        font-size: 14px;
         line-height: 1;
         cursor: pointer;
         padding: 2px 5px;
-        border-radius: 4px;
+        border-radius: 8px;
       }
       .pill-close:hover {
-        color: #e7e9ec;
-        background: #252930;
+        color: #0F172A;
+        background: #F1F5F9;
       }
       .card {
-        width: 392px;
+        width: 396px;
         max-width: calc(100vw - 24px);
         max-height: calc(100vh - 34px);
         overflow-y: auto;
-        background: #1d2025;
-        color: #e7e9ec;
-        border: 1px solid #2c3037;
-        border-top: 2px solid ${accent};
-        border-radius: 4px;
+        background: #FFFFFF;
+        color: #0F172A;
+        border: 1px solid #E2E8F0;
+        border-top: 4px solid ${statusFg};
+        border-radius: 14px;
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
         padding: 16px;
         box-sizing: border-box;
       }
@@ -140,7 +148,7 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         align-items: flex-start;
         justify-content: space-between;
         gap: 8px;
-        margin-bottom: 8px;
+        margin-bottom: 10px;
       }
       .badges {
         display: flex;
@@ -149,61 +157,60 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         align-items: center;
       }
       .risk-badge {
-        background: ${accentSoft};
-        color: ${badgeColor};
-        border: 1px solid ${accent};
-        border-radius: 4px;
-        padding: 2px 8px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 11px;
+        background: ${statusBg};
+        color: ${statusFg};
+        border: 1px solid ${statusBorder};
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 11.5px;
         font-weight: 700;
       }
       .source-badge {
-        background: #252930;
-        color: #a6acb5;
-        border: 1px solid #2c3037;
-        border-radius: 4px;
-        padding: 2px 7px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 10.5px;
+        background: #EEF2FF;
+        color: #3730A3;
+        border: 1px solid #C7D2FE;
+        border-radius: 999px;
+        padding: 3px 9px;
+        font-size: 11px;
+        font-weight: 600;
       }
       .icon-btn {
-        background: #16181c;
-        border: 1px solid #2c3037;
-        color: #a6acb5;
-        border-radius: 4px;
-        width: 26px;
-        height: 26px;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        color: #475569;
+        border-radius: 8px;
+        width: 28px;
+        height: 28px;
         cursor: pointer;
-        font-size: 13px;
+        font-size: 14px;
         line-height: 1;
         flex-shrink: 0;
       }
       .icon-btn:hover {
-        background: #252930;
-        color: #e7e9ec;
+        background: #F1F5F9;
+        color: #0F172A;
       }
       .headline {
         font-size: 16px;
         font-weight: 700;
-        color: #e7e9ec;
+        color: #0F172A;
         margin: 0 0 4px 0;
         line-height: 1.3;
       }
       .supportive {
         font-size: 13px;
-        color: #a6acb5;
-        margin: 0 0 8px 0;
+        color: #475569;
+        margin: 0 0 10px 0;
         line-height: 1.5;
       }
       .primary-pill {
         display: inline-block;
         font-size: 12px;
         font-weight: 600;
-        color: #16181c;
-        background: ${isSafe ? '#e7e9ec' : '#f08a5d'};
-        padding: 5px 10px;
-        border-radius: 4px;
+        color: #FFFFFF;
+        background: ${isHigh ? '#B91C1C' : '#1E3A8A'};
+        padding: 5px 11px;
+        border-radius: 8px;
         margin-bottom: 10px;
       }
       .meta-pills {
@@ -213,50 +220,50 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         margin: 0 0 10px 0;
       }
       .meta-pill {
-        background: #252930;
-        border: 1px solid #2c3037;
-        color: #a6acb5;
-        border-radius: 4px;
-        padding: 2px 8px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 10.5px;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        color: #475569;
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 11px;
+        font-weight: 500;
       }
       .meta-pill.privacy {
-        border-color: #2c3037;
-        color: #6fcf8a;
+        background: #ECFDF5;
+        border-color: #A7F3D0;
+        color: #047857;
       }
       .section-label {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 11px;
-        font-weight: 600;
+        font-size: 11.5px;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: #8a919b;
+        letter-spacing: 0.04em;
+        color: #475569;
         margin: 12px 0 6px 0;
       }
       .harm-card {
-        background: #16181c;
-        border: 1px solid #2c3037;
-        border-left: 3px solid ${accent};
-        border-radius: 4px;
-        padding: 8px 10px;
+        background: ${statusBg};
+        border: 1px solid ${statusBorder};
+        border-left: 4px solid ${statusFg};
+        border-radius: 12px;
+        padding: 9px 11px;
         margin-bottom: 6px;
       }
       .harm-title {
-        font-size: 12.5px;
+        font-size: 12.8px;
         font-weight: 700;
-        color: #e7e9ec;
+        color: #0F172A;
         margin-bottom: 2px;
       }
       .harm-impact {
-        font-size: 12px;
+        font-size: 12.2px;
         line-height: 1.45;
-        color: #a6acb5;
+        color: #475569;
       }
       .signal-item {
-        background: #16181c;
-        border: 1px solid #2c3037;
-        border-radius: 4px;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
         padding: 8px 10px;
         margin-bottom: 6px;
       }
@@ -267,7 +274,7 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         padding: 0;
         text-align: left;
         cursor: pointer;
-        color: #f8fafc;
+        color: #0F172A;
         font-family: inherit;
         display: flex;
         justify-content: space-between;
@@ -275,7 +282,7 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         gap: 6px;
       }
       .signal-title {
-        font-size: 12.2px;
+        font-size: 12.5px;
         font-weight: 600;
       }
       .signal-tags {
@@ -284,47 +291,56 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         flex-shrink: 0;
       }
       .tag {
-        font-size: 10px;
-        font-weight: 700;
-        padding: 2px 6px;
+        font-size: 10.5px;
+        font-weight: 600;
+        padding: 2px 7px;
         border-radius: 999px;
-        background: #1e293b;
-        color: #cbd5e1;
+        background: #E2E8F0;
+        color: #475569;
       }
       .tag.strong {
-        background: rgba(220, 38, 38, 0.22);
-        color: #fca5a5;
+        background: #FEF2F2;
+        color: #B91C1C;
       }
       .tag.moderate {
-        background: rgba(217, 119, 6, 0.22);
-        color: #fde68a;
+        background: #FFFBEB;
+        color: #B45309;
       }
       .signal-explain {
         margin-top: 6px;
         padding-top: 6px;
-        border-top: 1px solid #1e293b;
-        font-size: 11.8px;
-        line-height: 1.44;
-        color: #cbd5e1;
+        border-top: 1px solid #E2E8F0;
+        font-size: 12px;
+        line-height: 1.45;
+        color: #475569;
+      }
+      .ai-box {
+        background: #EEF2FF;
+        border: 1px solid #C7D2FE;
+        border-radius: 12px;
+        padding: 9px 11px;
+        font-size: 12.2px;
+        line-height: 1.45;
+        color: #3730A3;
       }
       ol {
         margin: 0;
         padding-left: 18px;
       }
       li {
-        font-size: 12.4px;
-        line-height: 1.48;
-        color: #e2e8f0;
+        font-size: 12.6px;
+        line-height: 1.5;
+        color: #0F172A;
         margin-bottom: 5px;
       }
       .reply-box {
-        background: rgba(59, 130, 246, 0.1);
-        border: 1px solid rgba(59, 130, 246, 0.35);
-        border-radius: 8px;
-        padding: 8px 10px;
-        font-size: 12px;
+        background: #EEF2FF;
+        border: 1px solid #C7D2FE;
+        border-radius: 12px;
+        padding: 9px 11px;
+        font-size: 12.2px;
         line-height: 1.45;
-        color: #dbeafe;
+        color: #3730A3;
       }
       .reply-row {
         display: flex;
@@ -334,11 +350,11 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         margin-bottom: 4px;
       }
       .copy-btn {
-        background: #1d4ed8;
-        color: #ffffff;
+        background: #1E3A8A;
+        color: #FFFFFF;
         border: none;
-        border-radius: 6px;
-        padding: 3px 8px;
+        border-radius: 8px;
+        padding: 3px 9px;
         font-size: 11px;
         font-weight: 600;
         cursor: pointer;
@@ -349,25 +365,35 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         gap: 7px;
         margin-top: 12px;
         padding-top: 10px;
-        border-top: 1px solid #1e293b;
+        border-top: 1px solid #E2E8F0;
       }
       .btn {
         font-family: inherit;
         font-size: 12px;
         font-weight: 600;
-        border-radius: 4px;
-        padding: 7px 10px;
+        border-radius: 10px;
+        padding: 7px 11px;
         cursor: pointer;
-        border: 1px solid #2c3037;
-        background: #252930;
-        color: #e7e9ec;
+        border: 1px solid #E2E8F0;
+        background: #F8FAFC;
+        color: #0F172A;
       }
       .btn:hover {
-        background: #2c3037;
+        background: #F1F5F9;
+      }
+      .btn:focus-visible,
+      .icon-btn:focus-visible,
+      .pill-btn:focus-visible {
+        outline: 2px solid #1E3A8A;
+        outline-offset: 2px;
       }
       .btn-active {
-        border-color: #f08a5d;
-        color: #f08a5d;
+        background: #1E3A8A;
+        border-color: #1E3A8A;
+        color: #FFFFFF;
+      }
+      .btn-active:hover {
+        background: #172554;
       }
       .feedback-row {
         display: flex;
@@ -375,31 +401,32 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         justify-content: space-between;
         gap: 6px;
         margin-top: 10px;
-        font-size: 11px;
-        color: #8a919b;
+        font-size: 11.5px;
+        color: #475569;
       }
       .fb-btns {
         display: flex;
         gap: 4px;
       }
       .fb-btn {
-        background: #16181c;
-        border: 1px solid #2c3037;
-        color: #a6acb5;
-        border-radius: 4px;
-        padding: 2px 7px;
-        font-size: 10.5px;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        color: #475569;
+        border-radius: 8px;
+        padding: 3px 8px;
+        font-size: 11px;
         cursor: pointer;
       }
       .fb-btn.selected {
-        border-color: #f08a5d;
-        color: #f08a5d;
+        border-color: #1E3A8A;
+        color: #1E3A8A;
+        background: #EEF2FF;
       }
       .note {
         margin-top: 8px;
-        font-size: 11px;
-        color: #94a3b8;
-        line-height: 1.4;
+        font-size: 11.5px;
+        color: #475569;
+        line-height: 1.45;
       }
     `;
 
@@ -412,9 +439,17 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
       const pill = document.createElement('button');
       pill.type = 'button';
       pill.className = 'pill-btn';
-      pill.textContent = isSafe
-        ? `🛡️ PageRisk · ${copy.headline}`
-        : `${statusIcon} PageRisk · ${copy.label}`;
+
+      const dot = document.createElement('span');
+      dot.className = 'pill-dot';
+      dot.textContent = statusIcon;
+
+      const label = document.createElement('span');
+      label.textContent = isSafe
+        ? 'PageRisk · No strong scam signals detected'
+        : `PageRisk · ${statusPhrase}`;
+
+      pill.append(dot, label);
       pill.addEventListener('click', () => {
         if (isSafe) {
           safeExpanded = true;
@@ -452,7 +487,7 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
 
     const riskBadge = document.createElement('span');
     riskBadge.className = 'risk-badge';
-    riskBadge.textContent = `${statusIcon} ${copy.label}`;
+    riskBadge.textContent = `${statusIcon} ${statusPhrase}`;
 
     const sourceBadge = document.createElement('span');
     sourceBadge.className = 'source-badge';
@@ -523,7 +558,6 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
 
     card.append(header, headline, supportive, primaryPill, metaPills);
 
-    // What Bad Can Happen
     if (currentAnalysis.whatBadCanHappen.length > 0) {
       const harmLabel = document.createElement('div');
       harmLabel.className = 'section-label';
@@ -543,7 +577,6 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
       }
     }
 
-    // Evidence Card (expandable Detected Facts)
     if (currentHeuristic.findings.length > 0) {
       const evLabel = document.createElement('div');
       evLabel.className = 'section-label';
@@ -590,18 +623,16 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
       }
     }
 
-    // AI Interpretation when Gemini ran
     if (currentAnalysis.source === 'gemini') {
       const aiLabel = document.createElement('div');
       aiLabel.className = 'section-label';
-      aiLabel.textContent = 'AI Interpretation (Gemini)';
-      const aiText = document.createElement('p');
-      aiText.className = 'supportive';
-      aiText.textContent = `${currentAnalysis.howYouAreVulnerable} (AI can be wrong — verify important actions.)`;
-      card.append(aiLabel, aiText);
+      aiLabel.textContent = 'AI Explanation (Gemini)';
+      const aiBox = document.createElement('div');
+      aiBox.className = 'ai-box';
+      aiBox.textContent = `ℹ ${currentAnalysis.howYouAreVulnerable} (AI can be wrong — verify important actions.)`;
+      card.append(aiLabel, aiBox);
     }
 
-    // Guided Actions ("What to do")
     if (currentAnalysis.safeActions.length > 0) {
       const sLabel = document.createElement('div');
       sLabel.className = 'section-label';
@@ -645,7 +676,6 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
       card.append(rLabel, rBox);
     }
 
-    // Expandable technical details
     const techBtn = document.createElement('button');
     techBtn.type = 'button';
     techBtn.className = 'btn';
@@ -668,7 +698,6 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
       card.append(techBox);
     }
 
-    // Footer actions
     const footer = document.createElement('div');
     footer.className = 'footer';
 
@@ -710,7 +739,6 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
     footer.append(dismissBtn);
     card.append(footer);
 
-    // Feedback row + AI disclaimer
     const fbRow = document.createElement('div');
     fbRow.className = 'feedback-row';
     const fbLabel = document.createElement('span');
@@ -741,7 +769,7 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
     if (currentAnalysis.fallbackReason && !isSafe) {
       const note = document.createElement('div');
       note.className = 'note';
-      note.textContent = currentAnalysis.fallbackReason;
+      note.textContent = `ℹ ${currentAnalysis.fallbackReason}`;
       card.append(note);
     }
 

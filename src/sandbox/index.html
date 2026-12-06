@@ -27,6 +27,9 @@
         </nav>
 
         <div class="header-actions">
+          <button type="button" id="theme-toggle-btn" class="btn btn-raised btn-xs" aria-label="Toggle light or dark theme">
+            Dark mode
+          </button>
           <span id="ext-status-pill" class="status-inline" role="status">
             <span class="status-dot"></span>
             <span id="ext-status-text">Preview mode</span>
@@ -35,7 +38,7 @@
             id="download-ext-link"
             href="./pagerisk-extension.zip"
             download="pagerisk-extension.zip"
-            class="btn btn-coral header-cta"
+            class="btn btn-brand header-cta"
           >
             Install .zip
           </a>
@@ -57,7 +60,7 @@
             <a
               href="./pagerisk-extension.zip"
               download="pagerisk-extension.zip"
-              class="btn btn-coral"
+              class="btn btn-brand"
             >
               Download Extension (.zip)
             </a>
@@ -72,8 +75,8 @@
             <div class="banner-specimen-grid">
               <div class="specimen-banner specimen-high">
                 <div class="specimen-head">
-                  <span class="mono-tag neg">HIGH RISK · 86/100</span>
-                  <span class="mono-muted">PageRisk Gmail &amp; Page Guard</span>
+                  <span class="status-pill high">⚠ High risk — likely scam</span>
+                  <span class="mono-muted">PageRisk Page Guard</span>
                 </div>
                 <div class="specimen-headline">Likely scam — stop and verify</div>
                 <p class="specimen-copy">
@@ -82,8 +85,8 @@
               </div>
               <div class="specimen-banner specimen-safe">
                 <div class="specimen-head">
-                  <span class="mono-tag pos">LIKELY SAFE · 4/100</span>
-                  <span class="mono-muted">PageRisk Low-Exposure Pill</span>
+                  <span class="status-pill safe">✓ No strong scam signals detected</span>
+                  <span class="mono-muted">PageRisk Safe Pill</span>
                 </div>
                 <div class="specimen-headline">No strong scam signals found</div>
                 <p class="specimen-copy">
@@ -92,7 +95,7 @@
               </div>
             </div>
             <figcaption class="frame-caption">
-              Inline browser warning banners: high-signal traps surface plainly; benign pages stay quiet behind a corner status pill.
+              Calm, readable status banners: red appears only for genuine high-risk cases; safe sites stay quiet and reassuring.
             </figcaption>
           </figure>
         </div>
@@ -252,8 +255,8 @@
           <!-- Wide Privacy Redaction Specimen -->
           <div class="framed-panel attachment-strip">
             <div class="attachment-strip-head">
-              <span class="mono-tag coral">PRIVACY GUARD EXAMPLE</span>
-              <span class="mono-muted">Sensitive inputs &amp; IDs are masked before leaving the browser</span>
+              <span class="status-pill info">ℹ Privacy guard — masked before cloud review</span>
+              <span class="mono-muted">Sensitive inputs &amp; IDs stay inside your browser</span>
             </div>
             <div class="redaction-example-row">
               <div>
@@ -361,7 +364,7 @@
                   <button type="button" class="btn btn-raised btn-xs sample-chip" data-sample="safe-receipt">Safe Receipt</button>
                 </div>
 
-                <button type="button" id="analyze-scams-btn" class="btn btn-light-strong">
+                <button type="button" id="analyze-scams-btn" class="btn btn-brand btn-full">
                   Analyze for scams
                 </button>
 
@@ -377,7 +380,7 @@
             <!-- Right Panel: Progressive 4-Card Result Area -->
             <div class="raised-panel demo-panel">
               <div id="check-empty-state" class="empty-result-state">
-                <div class="mono-tag coral">RESULT AREA</div>
+                <span class="status-pill info">ℹ Ready to check</span>
                 <h3>Run a check to see verdict, evidence, and next steps</h3>
                 <p>
                   Answers three questions immediately: <strong>Is this risky? Why? What should I do now?</strong>
@@ -421,7 +424,7 @@
               <button type="button" id="privacy-toggle-btn" class="btn btn-raised btn-sm">
                 Privacy Inspector
               </button>
-              <button type="button" id="deep-scan-btn" class="btn btn-coral btn-sm">
+              <button type="button" id="deep-scan-btn" class="btn btn-brand btn-sm">
                 Deep Scan Page
               </button>
             </div>
@@ -590,7 +593,7 @@
                 <a
                   href="./pagerisk-extension.zip"
                   download="pagerisk-extension.zip"
-                  class="btn btn-coral"
+                  class="btn btn-brand"
                 >
                   Download .zip
                 </a>

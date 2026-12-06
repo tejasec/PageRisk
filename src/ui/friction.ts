@@ -44,12 +44,13 @@ function showFrictionModal(params: {
       position: fixed;
       inset: 0;
       z-index: 2147483647;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: Inter, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(22, 24, 28, 0.78);
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(3px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -57,51 +58,49 @@ function showFrictionModal(params: {
     }
     .modal {
       width: 100%;
-      max-width: 450px;
-      background: #1d2025;
-      color: #e7e9ec;
-      border: 1px solid #2c3037;
-      border-top: 2px solid #f2877b;
-      border-radius: 4px;
-      padding: 20px;
+      max-width: 460px;
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 1px solid #E2E8F0;
+      border-top: 4px solid #B91C1C;
+      border-radius: 16px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.18);
+      padding: 22px;
       box-sizing: border-box;
     }
     .pill {
       display: inline-block;
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      background: rgba(242, 135, 123, 0.14);
-      color: #f2877b;
-      border: 1px solid #f2877b;
-      margin-bottom: 10px;
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+      margin-bottom: 12px;
     }
     h2 {
       margin: 0 0 8px 0;
-      font-size: 18px;
+      font-size: 19px;
       line-height: 1.3;
-      color: #e7e9ec;
+      color: #0F172A;
     }
     p {
       margin: 0 0 12px 0;
       font-size: 14px;
       line-height: 1.5;
-      color: #a6acb5;
+      color: #475569;
     }
     .detail-box {
-      background: #16181c;
-      border: 1px solid #2c3037;
-      border-left: 3px solid #f2877b;
-      border-radius: 4px;
-      padding: 10px 12px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-left: 4px solid #B91C1C;
+      border-radius: 12px;
+      padding: 12px 14px;
       font-size: 13.5px;
-      line-height: 1.48;
-      color: #e7e9ec;
-      margin-bottom: 16px;
+      line-height: 1.5;
+      color: #0F172A;
+      margin-bottom: 18px;
       word-break: break-word;
     }
     .actions {
@@ -111,33 +110,33 @@ function showFrictionModal(params: {
     }
     button {
       font-family: inherit;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
-      border-radius: 4px;
-      padding: 9px 14px;
+      border-radius: 12px;
+      padding: 10px 16px;
       cursor: pointer;
-      border: none;
+      border: 1px solid transparent;
     }
     button:focus-visible {
-      outline: 2px solid #f08a5d;
+      outline: 2px solid #1E3A8A;
       outline-offset: 2px;
     }
     .btn-safe {
       flex: 1;
-      background: #f08a5d;
-      color: #16181c;
+      background: #1E3A8A;
+      color: #FFFFFF;
     }
     .btn-safe:hover {
-      background: #f59b73;
+      background: #172554;
     }
     .btn-proceed {
-      background: #252930;
-      color: #a6acb5;
-      border: 1px solid #2c3037;
+      background: #F8FAFC;
+      color: #475569;
+      border-color: #E2E8F0;
     }
     .btn-proceed:hover {
-      background: #2c3037;
-      color: #e7e9ec;
+      background: #F1F5F9;
+      color: #0F172A;
     }
   `;
 

@@ -9,16 +9,16 @@ function ensureHighlightStyles(doc: Document): void {
   style.setAttribute('data-pagerisk-ignore', 'true');
   style.textContent = `
     [data-pagerisk-highlight="high"] {
-      outline: 2.5px solid #dc2626 !important;
+      outline: 2px solid #B91C1C !important;
       outline-offset: 3px !important;
-      background-color: rgba(220, 38, 38, 0.08) !important;
-      border-radius: 6px !important;
+      background-color: rgba(185, 28, 28, 0.06) !important;
+      border-radius: 8px !important;
     }
     [data-pagerisk-highlight="medium"] {
-      outline: 2.5px solid #d97706 !important;
+      outline: 2px solid #B45309 !important;
       outline-offset: 3px !important;
-      background-color: rgba(217, 119, 6, 0.08) !important;
-      border-radius: 6px !important;
+      background-color: rgba(180, 83, 9, 0.06) !important;
+      border-radius: 8px !important;
     }
     .pagerisk-trap-badge {
       display: inline-flex !important;
@@ -26,22 +26,21 @@ function ensureHighlightStyles(doc: Document): void {
       gap: 4px !important;
       margin-left: 6px !important;
       margin-bottom: 4px !important;
-      padding: 2px 7px !important;
+      padding: 2px 8px !important;
       border-radius: 999px !important;
-      font-family: system-ui, -apple-system, sans-serif !important;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
       font-size: 11px !important;
-      font-weight: 700 !important;
+      font-weight: 600 !important;
       line-height: 1.3 !important;
-      letter-spacing: 0.02em !important;
-      color: #ffffff !important;
-      background: #dc2626 !important;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+      color: #FFFFFF !important;
+      background: #B91C1C !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important;
       vertical-align: middle !important;
       user-select: none !important;
       pointer-events: none !important;
     }
     .pagerisk-trap-badge[data-severity="medium"] {
-      background: #d97706 !important;
+      background: #B45309 !important;
     }
   `;
   (doc.head ?? doc.documentElement).appendChild(style);
@@ -85,7 +84,7 @@ export function applyTrapHighlights(
     badge.setAttribute('data-pagerisk-badge', 'true');
     badge.setAttribute('data-pagerisk-ignore', 'true');
     badge.setAttribute('data-severity', item.severity);
-    badge.textContent = `! ${item.label}`;
+    badge.textContent = `⚠ ${item.label}`;
 
     if (item.kind === 'form' || item.kind === 'message') {
       el.insertBefore(badge, el.firstChild);

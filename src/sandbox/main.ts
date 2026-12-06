@@ -27,6 +27,7 @@ const KEY_STORAGE = 'pagerisk_gemini_key';
 const MODEL_STORAGE = 'pagerisk_gemini_model';
 const LOCAL_ONLY_STORAGE = 'pagerisk_local_only';
 const RECENT_CHECKS_STORAGE = 'pagerisk_recent_checks';
+const THEME_STORAGE = 'pagerisk_theme';
 
 type CheckMode = 'message' | 'link' | 'screenshot' | 'email' | 'offer';
 
@@ -85,6 +86,7 @@ const CHECK_LABELS: Record<CheckMode, { label: string; placeholder: string }> = 
 // Header & Settings Controls
 const extStatusPill = document.getElementById('ext-status-pill') as HTMLElement;
 const extStatusText = document.getElementById('ext-status-text') as HTMLElement;
+const themeToggleBtn = document.getElementById('theme-toggle-btn') as HTMLButtonElement;
 const previewToggleChip = document.getElementById('preview-toggle-chip') as HTMLElement;
 const previewToggle = document.getElementById('preview-toggle') as HTMLInputElement;
 const previewLabel = document.getElementById('preview-mode-label') as HTMLElement;
@@ -162,7 +164,30 @@ const trustedDomains = new Set<string>();
 let overlay: OverlayController | null = null;
 let friction: FrictionController | null = null;
 
+function applyTheme(theme: 'light' | 'dark'): void {
+  if (theme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    themeToggleBtn.textContent = 'Light mode';
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    themeToggleBtn.textContent = 'Dark mode';
+  }
+  if (currentHeuristic && currentAnalysis) {
+    renderPopupPreview(currentHeuristic, currentAnalysis);
+  }
+}
+
+themeToggleBtn.addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const next = isDark ? 'light' : 'dark';
+  localStorage.setItem(THEME_STORAGE, next);
+  applyTheme(next);
+});
+
 function initSettings(): void {
+  const savedTheme = localStorage.getItem(THEME_STORAGE) === 'dark' ? 'dark' : 'light';
+  applyTheme(savedTheme);
+
   const savedKey = localStorage.getItem(KEY_STORAGE) ?? '';
   geminiKeyInput.value = savedKey;
 
@@ -396,7 +421,12 @@ function renderCheckResults(
   vTop.className = 'verdict-top';
   const vBadge = document.createElement('span');
   vBadge.className = `badge ${level}`;
-  vBadge.textContent = `${icon} ${copy.label.toUpperCase()}`;
+  vBadge.textContent =
+    level === 'high'
+      ? '⚠ High risk — likely scam'
+      : level === 'caution'
+        ? '⚠ Caution — verify before acting'
+        : '✓ No strong scam signals detected';
 
   const vMeta = document.createElement('span');
   vMeta.className = 'mono-pill pos';
@@ -500,7 +530,7 @@ function renderCheckResults(
 
   const copyBtn = document.createElement('button');
   copyBtn.type = 'button';
-  copyBtn.className = 'btn btn-coral btn-xs';
+  copyBtn.className = 'btn btn-brand btn-xs';
   copyBtn.textContent = 'Copy safe advice';
   copyBtn.addEventListener('click', () => {
     const adviceText = [
@@ -739,9 +769,14 @@ function renderPopupPreview(heuristic: HeuristicResult, analysis: AnalysisResult
   simTlsBadgeEl.textContent = heuristic.surface.isHttps ? 'HTTPS' : 'HTTP';
   simTlsBadgeEl.className = `tls-badge ${heuristic.surface.isHttps ? '' : 'http'}`;
 
-  const icon = effectiveLevel === 'high' ? '⚠️' : effectiveLevel === 'caution' ? '❓' : '🛡️';
+  const icon = effectiveLevel === 'high' ? '⚠' : effectiveLevel === 'caution' ? '⚠' : '✓';
   simStatusBadgeEl.className = `badge ${effectiveLevel}`;
-  simStatusBadgeEl.textContent = `${icon} ${copy.label.toUpperCase()}`;
+  simStatusBadgeEl.textContent =
+    effectiveLevel === 'high'
+      ? `${icon} High risk`
+      : effectiveLevel === 'caution'
+        ? `${icon} Caution`
+        : `${icon} Likely safe`;
 
   simVerdictHeadlineEl.textContent = copy.headline;
   simSourcePillEl.textContent =
@@ -749,8 +784,18 @@ function renderPopupPreview(heuristic: HeuristicResult, analysis: AnalysisResult
       ? `Gemini (${analysis.model ?? getSelectedModel()})`
       : 'Detected Facts';
   simScoreBarEl.style.width = `${Math.max(6, vScore)}%`;
-  simScoreBarEl.style.background =
-    effectiveLevel === 'high' ? '#f2877b' : effectiveLevel === 'caution' ? '#e3b55b' : '#6fcf8a';
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  simScoreBarEl.style.background = isDark
+    ? effectiveLevel === 'high'
+      ? '#F87171'
+      : effectiveLevel === 'caution'
+        ? '#FBBF24'
+        : '#34D399'
+    : effectiveLevel === 'high'
+      ? '#B91C1C'
+      : effectiveLevel === 'caution'
+        ? '#B45309'
+        : '#047857';
 
   simExposureSummaryEl.textContent = analysis.howYouAreVulnerable || heuristic.exposureSummary;
 

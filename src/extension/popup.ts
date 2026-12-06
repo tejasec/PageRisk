@@ -40,6 +40,24 @@ const trustedCountEl = document.getElementById('trusted-count') as HTMLElement;
 const resetTrustedBtn = document.getElementById('reset-trusted-btn') as HTMLButtonElement;
 const feedbackGroup = document.getElementById('popup-feedback-group') as HTMLElement;
 const aiDisclaimerEl = document.getElementById('ai-disclaimer') as HTMLElement;
+const themeToggleBtn = document.getElementById('theme-toggle-btn') as HTMLButtonElement;
+
+function applyTheme(theme: 'light' | 'dark'): void {
+  if (theme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    themeToggleBtn.textContent = 'Light';
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    themeToggleBtn.textContent = 'Dark';
+  }
+}
+
+themeToggleBtn.addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const next = isDark ? 'light' : 'dark';
+  applyTheme(next);
+  void chrome.storage.local.set({ pageriskTheme: next });
+});
 
 async function getActiveTab(): Promise<chrome.tabs.Tab | null> {
   const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -75,9 +93,14 @@ function renderReport(report: TabReportResponse): void {
   tlsBadgeEl.textContent = heuristic.surface.isHttps ? 'HTTPS' : 'HTTP';
   tlsBadgeEl.className = `tls-badge ${heuristic.surface.isHttps ? '' : 'http'}`;
 
-  const icon = effectiveLevel === 'high' ? '⚠️' : effectiveLevel === 'caution' ? '❓' : '🛡️';
+  const icon = effectiveLevel === 'high' ? '⚠' : effectiveLevel === 'caution' ? '⚠' : '✓';
   statusBadgeEl.className = `badge ${effectiveLevel}`;
-  statusBadgeEl.textContent = `${icon} ${copy.label.toUpperCase()}`;
+  statusBadgeEl.textContent =
+    effectiveLevel === 'high'
+      ? '⚠ High risk'
+      : effectiveLevel === 'caution'
+        ? '⚠ Caution'
+        : '✓ Likely safe';
 
   verdictHeadlineEl.textContent = copy.headline;
   supportiveNoteEl.textContent =
@@ -94,8 +117,18 @@ function renderReport(report: TabReportResponse): void {
   piiPillEl.textContent = `${report.redactedCount ?? 0} PII masked`;
 
   scoreBarFillEl.style.width = `${Math.max(6, vScore)}%`;
-  scoreBarFillEl.style.background =
-    effectiveLevel === 'high' ? '#f2877b' : effectiveLevel === 'caution' ? '#e3b55b' : '#6fcf8a';
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  scoreBarFillEl.style.background = isDark
+    ? effectiveLevel === 'high'
+      ? '#F87171'
+      : effectiveLevel === 'caution'
+        ? '#FBBF24'
+        : '#34D399'
+    : effectiveLevel === 'high'
+      ? '#B91C1C'
+      : effectiveLevel === 'caution'
+        ? '#B45309'
+        : '#047857';
 
   // 4-Pillar Grid
   while (pillarsGridEl.firstChild) pillarsGridEl.firstChild.remove();
@@ -226,7 +259,9 @@ async function loadSettings(): Promise<void> {
     'geminiModel',
     'trustedDomains',
     'localOnlyMode',
+    'pageriskTheme',
   ]);
+  applyTheme(data.pageriskTheme === 'dark' ? 'dark' : 'light');
   localOnlyCheckbox.checked = Boolean(data.localOnlyMode);
   apiKeyInput.value = typeof data.geminiApiKey === 'string' ? data.geminiApiKey : '';
   const savedModel =
