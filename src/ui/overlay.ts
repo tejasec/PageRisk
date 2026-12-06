@@ -67,13 +67,13 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
 
     const copy = getRiskCopy(effectiveLevel);
     const isHigh = effectiveLevel === 'high';
-    const accent = isSafe ? '#3b82f6' : isHigh ? '#dc2626' : '#d97706';
+    const accent = isSafe ? '#6fcf8a' : isHigh ? '#f2877b' : '#e3b55b';
     const accentSoft = isSafe
-      ? 'rgba(59, 130, 246, 0.14)'
+      ? 'rgba(111, 207, 138, 0.12)'
       : isHigh
-        ? 'rgba(220, 38, 38, 0.15)'
-        : 'rgba(217, 119, 6, 0.15)';
-    const badgeColor = isSafe ? '#93c5fd' : isHigh ? '#fca5a5' : '#fde68a';
+        ? 'rgba(242, 135, 123, 0.12)'
+        : 'rgba(227, 181, 91, 0.12)';
+    const badgeColor = accent;
     const statusIcon = isSafe ? '🛡️' : isHigh ? '⚠️' : '❓';
 
     const style = document.createElement('style');
@@ -84,25 +84,24 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         right: 18px;
         bottom: 18px;
         z-index: 2147483646;
-        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       }
       .pill-wrap {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: #0f172a;
-        border: 1.5px solid ${accent};
-        border-radius: 999px;
-        padding: 7px 10px 7px 13px;
-        box-shadow: 0 10px 28px rgba(2, 6, 23, 0.45);
+        background: #1d2025;
+        border: 1px solid ${accent};
+        border-radius: 4px;
+        padding: 7px 10px 7px 12px;
       }
       .pill-btn {
         background: transparent;
         border: none;
-        color: #f8fafc;
-        font-family: inherit;
-        font-size: 12.5px;
-        font-weight: 700;
+        color: #e7e9ec;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        font-weight: 600;
         cursor: pointer;
         padding: 0;
         display: inline-flex;
@@ -112,27 +111,27 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
       .pill-close {
         background: transparent;
         border: none;
-        color: #94a3b8;
+        color: #8a919b;
         font-size: 13px;
         line-height: 1;
         cursor: pointer;
         padding: 2px 5px;
-        border-radius: 999px;
+        border-radius: 4px;
       }
       .pill-close:hover {
-        color: #ffffff;
-        background: #1e293b;
+        color: #e7e9ec;
+        background: #252930;
       }
       .card {
         width: 392px;
         max-width: calc(100vw - 24px);
         max-height: calc(100vh - 34px);
         overflow-y: auto;
-        background: #0f172a;
-        color: #f1f5f9;
-        border: 1.5px solid ${accent};
-        border-radius: 14px;
-        box-shadow: 0 20px 50px rgba(2, 6, 23, 0.55);
+        background: #1d2025;
+        color: #e7e9ec;
+        border: 1px solid #2c3037;
+        border-top: 2px solid ${accent};
+        border-radius: 4px;
         padding: 16px;
         box-sizing: border-box;
       }
@@ -153,25 +152,26 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         background: ${accentSoft};
         color: ${badgeColor};
         border: 1px solid ${accent};
-        border-radius: 999px;
-        padding: 3px 9px;
+        border-radius: 4px;
+        padding: 2px 8px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 11px;
-        font-weight: 800;
+        font-weight: 700;
       }
       .source-badge {
-        background: ${currentAnalysis.source === 'gemini' ? 'rgba(59, 130, 246, 0.18)' : 'rgba(148, 163, 184, 0.14)'};
-        color: ${currentAnalysis.source === 'gemini' ? '#93c5fd' : '#cbd5e1'};
-        border: 1px solid ${currentAnalysis.source === 'gemini' ? 'rgba(59, 130, 246, 0.45)' : 'rgba(148, 163, 184, 0.3)'};
-        border-radius: 999px;
-        padding: 3px 8px;
+        background: #252930;
+        color: #a6acb5;
+        border: 1px solid #2c3037;
+        border-radius: 4px;
+        padding: 2px 7px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 10.5px;
-        font-weight: 600;
       }
       .icon-btn {
-        background: transparent;
-        border: 1px solid #334155;
-        color: #94a3b8;
-        border-radius: 7px;
+        background: #16181c;
+        border: 1px solid #2c3037;
+        color: #a6acb5;
+        border-radius: 4px;
         width: 26px;
         height: 26px;
         cursor: pointer;
@@ -180,30 +180,30 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         flex-shrink: 0;
       }
       .icon-btn:hover {
-        background: #1e293b;
-        color: #f8fafc;
+        background: #252930;
+        color: #e7e9ec;
       }
       .headline {
         font-size: 16px;
-        font-weight: 800;
-        color: #ffffff;
+        font-weight: 700;
+        color: #e7e9ec;
         margin: 0 0 4px 0;
         line-height: 1.3;
       }
       .supportive {
-        font-size: 12.6px;
-        color: #cbd5e1;
+        font-size: 13px;
+        color: #a6acb5;
         margin: 0 0 8px 0;
-        line-height: 1.45;
+        line-height: 1.5;
       }
       .primary-pill {
         display: inline-block;
-        font-size: 11.5px;
-        font-weight: 700;
-        color: ${isSafe ? '#bfdbfe' : '#ffffff'};
-        background: ${isSafe ? 'rgba(59, 130, 246, 0.2)' : accent};
-        padding: 4px 10px;
-        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #16181c;
+        background: ${isSafe ? '#e7e9ec' : '#f08a5d'};
+        padding: 5px 10px;
+        border-radius: 4px;
         margin-bottom: 10px;
       }
       .meta-pills {
@@ -213,49 +213,50 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         margin: 0 0 10px 0;
       }
       .meta-pill {
-        background: rgba(15, 23, 42, 0.7);
-        border: 1px solid #334155;
-        color: #94a3b8;
-        border-radius: 999px;
+        background: #252930;
+        border: 1px solid #2c3037;
+        color: #a6acb5;
+        border-radius: 4px;
         padding: 2px 8px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 10.5px;
-        font-weight: 600;
       }
       .meta-pill.privacy {
-        border-color: rgba(59, 130, 246, 0.45);
-        color: #93c5fd;
-        background: rgba(59, 130, 246, 0.1);
+        border-color: #2c3037;
+        color: #6fcf8a;
       }
       .section-label {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 11px;
-        font-weight: 700;
+        font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        color: #94a3b8;
+        color: #8a919b;
         margin: 12px 0 6px 0;
       }
       .harm-card {
-        background: ${isSafe ? 'rgba(59, 130, 246, 0.08)' : 'rgba(220, 38, 38, 0.09)'};
+        background: #16181c;
+        border: 1px solid #2c3037;
         border-left: 3px solid ${accent};
-        border-radius: 6px;
+        border-radius: 4px;
         padding: 8px 10px;
         margin-bottom: 6px;
       }
       .harm-title {
         font-size: 12.5px;
         font-weight: 700;
-        color: #ffffff;
+        color: #e7e9ec;
         margin-bottom: 2px;
       }
       .harm-impact {
         font-size: 12px;
-        line-height: 1.44;
-        color: #e2e8f0;
+        line-height: 1.45;
+        color: #a6acb5;
       }
       .signal-item {
-        background: #111827;
-        border: 1px solid #1e293b;
-        border-radius: 8px;
+        background: #16181c;
+        border: 1px solid #2c3037;
+        border-radius: 4px;
         padding: 8px 10px;
         margin-bottom: 6px;
       }
@@ -354,20 +355,19 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         font-family: inherit;
         font-size: 12px;
         font-weight: 600;
-        border-radius: 8px;
+        border-radius: 4px;
         padding: 7px 10px;
         cursor: pointer;
-        border: 1px solid #334155;
-        background: #1e293b;
-        color: #e2e8f0;
+        border: 1px solid #2c3037;
+        background: #252930;
+        color: #e7e9ec;
       }
       .btn:hover {
-        background: #334155;
+        background: #2c3037;
       }
       .btn-active {
-        background: ${accentSoft};
-        border-color: ${accent};
-        color: #ffffff;
+        border-color: #f08a5d;
+        color: #f08a5d;
       }
       .feedback-row {
         display: flex;
@@ -376,24 +376,24 @@ export function createAlertOverlay(options: OverlayOptions = {}): OverlayControl
         gap: 6px;
         margin-top: 10px;
         font-size: 11px;
-        color: #94a3b8;
+        color: #8a919b;
       }
       .fb-btns {
         display: flex;
         gap: 4px;
       }
       .fb-btn {
-        background: #111827;
-        border: 1px solid #334155;
-        color: #cbd5e1;
-        border-radius: 6px;
+        background: #16181c;
+        border: 1px solid #2c3037;
+        color: #a6acb5;
+        border-radius: 4px;
         padding: 2px 7px;
         font-size: 10.5px;
         cursor: pointer;
       }
       .fb-btn.selected {
-        border-color: #3b82f6;
-        color: #93c5fd;
+        border-color: #f08a5d;
+        color: #f08a5d;
       }
       .note {
         margin-top: 8px;

@@ -95,7 +95,7 @@ function renderReport(report: TabReportResponse): void {
 
   scoreBarFillEl.style.width = `${Math.max(6, vScore)}%`;
   scoreBarFillEl.style.background =
-    effectiveLevel === 'high' ? '#dc2626' : effectiveLevel === 'caution' ? '#d97706' : '#3b82f6';
+    effectiveLevel === 'high' ? '#f2877b' : effectiveLevel === 'caution' ? '#e3b55b' : '#6fcf8a';
 
   // 4-Pillar Grid
   while (pillarsGridEl.firstChild) pillarsGridEl.firstChild.remove();
@@ -214,7 +214,7 @@ function renderRestrictedTab(): void {
   primaryActionChipEl.className = 'primary-action-chip';
   primaryActionChipEl.textContent = 'Protected browser page';
   scoreBarFillEl.style.width = '100%';
-  scoreBarFillEl.style.background = '#3b82f6';
+  scoreBarFillEl.style.background = '#6fcf8a';
   deepScanBtn.disabled = true;
   highlightToggleBtn.disabled = true;
   trustToggleBtn.disabled = true;

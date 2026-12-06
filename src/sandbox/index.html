@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" id="top">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,287 +7,631 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <header class="hero-header" data-pagerisk-ignore="true">
-      <div class="hero-main">
-        <div class="hero-top-row">
-          <div class="brand-badge">
-            <span aria-hidden="true">🛡️</span>
-            <strong>PageRisk · AI Scam Shield &amp; Live Web Vulnerability Guard</strong>
-          </div>
-          <span id="ext-status-pill" class="mode-pill preview" role="status">
-            Interactive Browser Preview Mode
+    <!-- 1. Sticky Header (64px) -->
+    <header class="site-header" data-pagerisk-ignore="true">
+      <div class="container header-inner">
+        <a href="#top" class="brand-link">
+          <svg class="brand-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" />
+            <path d="M9.5 12l1.8 1.8L15 10" />
+          </svg>
+          <span class="brand-wordmark">PageRisk</span>
+        </a>
+
+        <nav class="header-nav" aria-label="Primary sections">
+          <a href="#checks">Checks</a>
+          <a href="#demo">Demo</a>
+          <a href="#simulator">Simulator</a>
+          <a href="#features">Features</a>
+          <a href="#install">Install</a>
+        </nav>
+
+        <div class="header-actions">
+          <span id="ext-status-pill" class="status-inline" role="status">
+            <span class="status-dot"></span>
+            <span id="ext-status-text">Preview mode</span>
           </span>
-        </div>
-
-        <h1 class="hero-title">
-          Know if a page or message is risky — before you click, pay, or reply.
-        </h1>
-        <p class="hero-sub">
-          PageRisk inspects websites, links, emails, and messages locally in milliseconds, masks sensitive fields before optional Gemini review, explains warning signs in plain English, and pauses risky actions before harm occurs.
-        </p>
-
-        <div class="hero-actions">
           <a
             id="download-ext-link"
             href="./pagerisk-extension.zip"
             download="pagerisk-extension.zip"
-            class="btn btn-download"
+            class="btn btn-coral header-cta"
           >
-            Download Chrome Extension (.zip)
+            Install .zip
           </a>
-          <button type="button" id="install-guide-btn" class="btn btn-secondary">
-            3-Step Chrome Install Guide
-          </button>
-          <button type="button" id="privacy-toggle-btn" class="btn btn-secondary">
-            Privacy Inspector
-          </button>
-          <label
-            id="preview-toggle-chip"
-            class="toggle-chip"
-            title="Toggle in-page Shadow DOM overlay & friction preview"
-          >
-            <input type="checkbox" id="preview-toggle" checked />
-            <span id="preview-mode-label">In-Page Overlay Preview</span>
-          </label>
-        </div>
-
-        <div id="install-guide-panel" class="install-guide-panel hidden">
-          <div class="install-guide-head">
-            <strong>30-Second Unpacked Chrome Install</strong>
-            <button type="button" id="install-guide-close" class="btn btn-ghost">Hide</button>
-          </div>
-          <ol class="install-steps">
-            <li>Download and unzip <code>pagerisk-extension.zip</code>.</li>
-            <li>Open <code>chrome://extensions</code> and enable <strong>Developer mode</strong> (top right).</li>
-            <li>Click <strong>Load unpacked</strong>, select the unzipped folder, and reload this page—this hub switches automatically to <em>Live Chrome Extension Detected</em>.</li>
-          </ol>
-        </div>
-      </div>
-
-      <div class="hero-gemini-bar">
-        <div class="api-box">
-          <label class="toggle-chip local-only-chip" title="Keep 100% of analysis inside your browser">
-            <input type="checkbox" id="local-only-toggle" checked />
-            <span>Local-Only Mode</span>
-          </label>
-          <input
-            type="password"
-            id="gemini-key-input"
-            placeholder="Optional Gemini API Key (BYOK)"
-            aria-label="Optional Gemini API Key"
-          />
-          <select id="gemini-model-select" class="model-select" aria-label="Gemini model">
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-            <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-            <option value="__custom__">Custom...</option>
-          </select>
-          <input
-            type="text"
-            id="gemini-custom-model"
-            class="custom-model-input hidden"
-            placeholder="Custom model ID"
-            aria-label="Custom Gemini model ID"
-          />
-        </div>
-        <div class="telemetry-strip">
-          <span class="telemetry-pill" id="verdict-pill" role="status">Checking...</span>
-          <span class="mini-badge" id="scan-time-badge">Local scan: 0 ms</span>
-          <span class="mini-badge privacy" id="redacted-count-badge">0 PII masked</span>
-          <span class="telemetry-meta" id="scan-meta"></span>
         </div>
       </div>
     </header>
 
-    <!-- Part 2: Calm "Check" Decision-Support Workspace -->
-    <section class="check-workspace" data-pagerisk-ignore="true" aria-label="Check suspicious content">
-      <div class="check-card">
-        <div class="check-header">
-          <div>
-            <h2>Check a message, link, email, offer, or screenshot</h2>
-            <p class="check-privacy-line">
-              Text is analyzed securely; sensitive fields are masked before optional cloud analysis.
-            </p>
-          </div>
-          <div class="check-mode-tabs" id="check-mode-tabs" role="tablist" aria-label="Input type">
-            <button type="button" class="check-tab active" data-mode="message" role="tab">Paste message</button>
-            <button type="button" class="check-tab" data-mode="link" role="tab">Check link</button>
-            <button type="button" class="check-tab" data-mode="screenshot" role="tab">Upload screenshot</button>
-            <button type="button" class="check-tab" data-mode="email" role="tab">Check email</button>
-            <button type="button" class="check-tab" data-mode="offer" role="tab">Check offer/listing</button>
-          </div>
-        </div>
+    <main>
+      <!-- 2. Hero -->
+      <section class="hero-section" data-pagerisk-ignore="true">
+        <div class="container">
+          <div class="eyebrow">CHROME MV3 EXTENSION · LOCAL-FIRST WEB GUARD</div>
+          <h1 class="hero-title">Know if a page or message is risky before you click.</h1>
+          <p class="hero-lead">
+            PageRisk inspects websites, links, emails, offers, and screenshots locally in milliseconds, masks sensitive details before optional Gemini AI review, and pauses risky clicks or submissions before harm occurs.
+          </p>
 
-        <div class="check-inputs">
-          <div id="check-url-group" class="check-field">
-            <label for="check-url-input">Link or sender domain (optional)</label>
-            <input
-              type="text"
-              id="check-url-input"
-              placeholder="e.g. https://paypa1-kyc-update.top/login?token=secret"
-            />
-          </div>
-
-          <div id="check-text-group" class="check-field">
-            <label for="check-text-input" id="check-text-label">Suspicious message text</label>
-            <textarea
-              id="check-text-input"
-              rows="4"
-              placeholder="Paste the SMS, WhatsApp chat, email, or offer details here..."
-            ></textarea>
-          </div>
-
-          <div id="check-screenshot-group" class="check-field hidden">
-            <label for="check-image-input">Upload screenshot (PNG, JPG, WebP)</label>
-            <div class="upload-row">
-              <input type="file" id="check-image-input" accept="image/*" />
-              <label class="toggle-chip">
-                <input type="checkbox" id="blur-preview-toggle" />
-                <span>Blur preview locally</span>
-              </label>
-            </div>
-            <div id="screenshot-preview-wrap" class="screenshot-preview-wrap hidden">
-              <img id="screenshot-preview-img" alt="Uploaded screenshot preview" />
-              <span class="screenshot-note" id="screenshot-status-note">
-                Preview stays in your browser. Turn off Local-Only Mode and add a Gemini key for AI image review.
-              </span>
-            </div>
-          </div>
-
-          <div class="check-sample-row">
-            <span class="sample-label">Quick examples:</span>
-            <button type="button" class="sample-chip" data-sample="kyc-sms">Fake Bank KYC SMS</button>
-            <button type="button" class="sample-chip" data-sample="job-dm">Crypto / Job DM</button>
-            <button type="button" class="sample-chip" data-sample="safe-receipt">Safe Order Receipt</button>
-          </div>
-
-          <div class="check-cta-row">
-            <button type="button" id="analyze-scams-btn" class="btn btn-primary btn-lg">
-              🔍 Analyze for scams
-            </button>
-            <span id="check-redaction-preview" class="redaction-preview-pill">
-              Ready to mask phone numbers, bank/ID numbers, cards, emails, and OTPs
+          <div class="hero-cta-row">
+            <a
+              href="./pagerisk-extension.zip"
+              download="pagerisk-extension.zip"
+              class="btn btn-coral"
+            >
+              Download Extension (.zip)
+            </a>
+            <a href="#demo" class="btn btn-raised">Open Live Checker</a>
+            <span class="hero-status-meta">
+              <span class="status-dot online"></span>
+              <span>v1.0.0 · local-only ready · MV3</span>
             </span>
           </div>
-          <p class="reassurance-line">
-            You can blur sensitive details. Do not enter passwords or OTPs anywhere.
-          </p>
-        </div>
 
-        <!-- Progressive 4-Card Result Area -->
-        <div id="check-results-area" class="check-results hidden">
-          <div id="result-verdict-card" class="result-card verdict-card" role="status"></div>
-          <div id="result-evidence-card" class="result-card"></div>
-          <div id="result-actions-card" class="result-card"></div>
-          <div id="result-tech-drawer" class="result-card tech-drawer hidden"></div>
+          <figure class="framed-panel hero-illustration">
+            <div class="banner-specimen-grid">
+              <div class="specimen-banner specimen-high">
+                <div class="specimen-head">
+                  <span class="mono-tag neg">HIGH RISK · 86/100</span>
+                  <span class="mono-muted">PageRisk Gmail &amp; Page Guard</span>
+                </div>
+                <div class="specimen-headline">Likely scam — stop and verify</div>
+                <p class="specimen-copy">
+                  Link displays <code>portal.company-sso.com</code> but routes to <code>hxxps://sso-auth-reset[.]ru[.]com/login</code> alongside urgent 2-hour payroll suspension language.
+                </p>
+              </div>
+              <div class="specimen-banner specimen-safe">
+                <div class="specimen-head">
+                  <span class="mono-tag pos">LIKELY SAFE · 4/100</span>
+                  <span class="mono-muted">PageRisk Low-Exposure Pill</span>
+                </div>
+                <div class="specimen-headline">No strong scam signals found</div>
+                <p class="specimen-copy">
+                  HTTPS encrypted, same-origin form action, and zero urgency or OTP pressure cues. Still verify payments and links independently.
+                </p>
+              </div>
+            </div>
+            <figcaption class="frame-caption">
+              Inline browser warning banners: high-signal traps surface plainly; benign pages stay quiet behind a corner status pill.
+            </figcaption>
+          </figure>
         </div>
-
-        <!-- Recent Checks -->
-        <div class="recent-checks-section">
-          <div class="recent-header">
-            <strong>Recent checks</strong>
-            <button type="button" id="clear-recent-btn" class="btn btn-ghost btn-xs">Clear history</button>
-          </div>
-          <div id="recent-checks-list" class="recent-list"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Preserved Live Extension & Vulnerability Simulator -->
-    <section class="simulator-section">
-      <div class="simulator-section-header" data-pagerisk-ignore="true">
-        <div>
-          <h2>Live Browser Extension &amp; Vulnerability Simulator</h2>
-          <p class="sim-section-sub">
-            Test how PageRisk's Chrome MV3 extension behaves on live webpages—including element highlights, Shadow DOM cards, and pre-action friction before risky clicks or submits.
-          </p>
-        </div>
-        <button type="button" id="deep-scan-btn" class="btn btn-primary">
-          Deep Scan Active Page
-        </button>
-      </div>
-
-      <div class="scenario-bar" data-pagerisk-ignore="true">
-        <div class="scenario-tabs" id="scenario-tabs" role="tablist" aria-label="Vulnerability scenarios"></div>
-      </div>
-
-      <section class="privacy-drawer hidden" id="privacy-drawer" data-pagerisk-ignore="true">
-        <div class="privacy-header">
-          <div>
-            <strong>Privacy Inspector — What Leaves the Browser</strong>
-            <span class="privacy-counts" id="privacy-counts"></span>
-          </div>
-          <button type="button" id="privacy-close-btn" class="btn btn-ghost">Close</button>
-        </div>
-        <p class="privacy-note">
-          Benign pages stay 100% local. Only when risk is flagged—and Local-Only Mode is off—is this PII-redacted payload sent to Gemini:
-        </p>
-        <pre class="privacy-pre" id="privacy-payload"></pre>
       </section>
 
-      <div class="simulator-layout">
-        <main class="browser-frame">
-          <div class="browser-bar" data-pagerisk-ignore="true">
-            <div class="traffic-lights" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </div>
-            <div class="address-bar">
-              <span class="lock-icon" id="lock-icon">🔒</span>
-              <span id="virtual-url-display"></span>
-            </div>
-            <div class="scenario-desc" id="scenario-desc"></div>
+      <!-- 3. Results & Operational Stat Strip -->
+      <section class="section-block" data-pagerisk-ignore="true">
+        <div class="container">
+          <div class="baseline-metric-row">
+            <span class="big-coral-metric">&lt;50 ms</span>
+            <p class="baseline-metric-text">
+              Local page and message evaluation directly inside Chrome before any network request ever runs.
+            </p>
           </div>
+          <p class="section-prose">
+            Every visited tab is checked across four structural and linguistic pillars: credential exposure, link/domain deception, third-party script surface, and social-engineering pressure. Normal browsing never leaves your browser; only flagged, PII-redacted summaries go to optional Gemini review.
+          </p>
+          <details class="methodology-details">
+            <summary>Methodology: How PageRisk scores exposure without alert fatigue</summary>
+            <p>
+              Deterministic rules score URL integrity (Punycode, IP hosts, @ tricks, brand lookalikes), anchor-destination mismatches, unsafe form targets, and four psychological manipulation categories. Trusted domains and webmail hosts scope checks to message bodies so legitimate logins stay quiet.
+            </p>
+          </details>
 
-          <div id="action-toast" class="action-toast hidden" data-pagerisk-ignore="true"></div>
-
-          <div id="sandbox-stage" class="sandbox-stage"></div>
-        </main>
-
-        <aside class="popup-preview-shell" data-pagerisk-ignore="true" aria-label="Live Extension Popup Preview">
-          <div class="popup-shell-label">
-            <span>Live PageRisk Extension Popup Preview</span>
-            <span class="popup-shell-sub">Mirrors chrome.action popup</span>
+          <div class="stat-strip">
+            <div class="stat-cell">
+              <div class="stat-value">&lt;50 ms</div>
+              <div class="stat-label">LOCAL STAGE 1 SCAN</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-value">4</div>
+              <div class="stat-label">VULNERABILITY PILLARS</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-value">6+</div>
+              <div class="stat-label">PII &amp; ID PATTERNS MASKED</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-value">0</div>
+              <div class="stat-label">BENIGN PAGES SENT TO CLOUD</div>
+            </div>
           </div>
-          <div class="ext-popup-card">
-            <div class="ext-header">
-              <div>
-                <div class="ext-title">🛡️ PageRisk</div>
-                <div class="ext-domain-row">
-                  <span id="sim-domain-label" class="ext-domain">example.com</span>
-                  <span id="sim-tls-badge" class="tls-badge">HTTPS</span>
+        </div>
+      </section>
+
+      <!-- 4. What It Checks + Tall Popup Frame -->
+      <section id="checks" class="section-block" data-pagerisk-ignore="true">
+        <div class="container">
+          <h2 class="section-title">What PageRisk checks on every page</h2>
+          <p class="section-intro">
+            Five real-time checks explain how exposed you are on the active tab and what bad can happen before you interact.
+          </p>
+
+          <div class="checks-layout">
+            <div class="checklist-col">
+              <div class="check-row">
+                <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="11" width="16" height="10" rx="2" />
+                  <path d="M8 11V7a4 4 0 018 0v4" />
+                </svg>
+                <div>
+                  <h3>Credentials &amp; unsafe forms</h3>
+                  <p>Catches password, OTP, UPI PIN, and card forms served over plain HTTP, cross-origin form actions, and hidden autofill traps.</p>
                 </div>
               </div>
-              <span id="sim-status-badge" class="badge safe">LIKELY SAFE</span>
+
+              <div class="check-row">
+                <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
+                </svg>
+                <div>
+                  <h3>Links &amp; lookalike domains</h3>
+                  <p>Exposes Punycode (<code>xn--</code>), brand typosquatting, <code>@</code> URL tricks, shortened links, and anchors whose visible text hides a different host.</p>
+                </div>
+              </div>
+
+              <div class="check-row">
+                <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M3 9h18" />
+                </svg>
+                <div>
+                  <h3>Page &amp; 3rd-party surface</h3>
+                  <p>Counts external script origins running beside sensitive fields and flags hidden or cross-origin iframes.</p>
+                </div>
+              </div>
+
+              <div class="check-row">
+                <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                  <path d="M12 9v4" />
+                  <path d="M12 17h.01" />
+                </svg>
+                <div>
+                  <h3>Social-engineering pressure</h3>
+                  <p>Detects artificial suspension urgency, fake UPI/prize rewards, OTP harvesting, and HR/bank impersonation with exact quoted phrases.</p>
+                </div>
+              </div>
+
+              <div class="check-row">
+                <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="M21 21l-4.35-4.35" />
+                </svg>
+                <div>
+                  <h3>PII redaction &amp; multimodal review</h3>
+                  <p>Masks emails, phones, Aadhaar/PAN IDs, bank accounts, cards, OTPs, and URL tokens locally before optional Gemini analysis.</p>
+                </div>
+              </div>
             </div>
 
-            <div class="ext-score-box">
-              <div class="ext-score-top">
-                <div id="sim-verdict-headline" class="ext-headline">No strong scam signals found</div>
-                <span id="sim-source-pill" class="mini-badge">Detected Facts</span>
+            <!-- Live Extension Popup Preview inside the tall bordered frame -->
+            <aside class="framed-panel popup-frame" aria-label="Live PageRisk Extension Popup Preview">
+              <div class="popup-frame-label">LIVE EXTENSION POPUP PREVIEW (MIRRORS CHROME ACTION)</div>
+              <div class="ext-popup-card">
+                <div class="ext-header">
+                  <div>
+                    <div class="ext-title">PageRisk</div>
+                    <div class="ext-domain-row">
+                      <span id="sim-domain-label" class="ext-domain">example.com</span>
+                      <span id="sim-tls-badge" class="tls-badge">HTTPS</span>
+                    </div>
+                  </div>
+                  <span id="sim-status-badge" class="badge safe">LIKELY SAFE</span>
+                </div>
+
+                <div class="ext-score-box">
+                  <div class="ext-score-top">
+                    <div id="sim-verdict-headline" class="ext-headline">No strong scam signals found</div>
+                    <span id="sim-source-pill" class="mono-pill">Detected Facts</span>
+                  </div>
+                  <div class="meter-track" aria-hidden="true">
+                    <div id="sim-score-bar" class="meter-fill"></div>
+                  </div>
+                  <p id="sim-exposure-summary" class="ext-summary"></p>
+                </div>
+
+                <div class="ext-section-title">Why this looks risky (4 pillars)</div>
+                <div id="sim-pillars-grid" class="pillars-grid"></div>
+
+                <div class="ext-section-title">What bad can happen</div>
+                <div id="sim-consequences-list" class="consequences-list"></div>
+
+                <div class="ext-actions">
+                  <button type="button" id="sim-highlight-btn" class="btn btn-raised btn-sm">
+                    Highlight Traps: ON
+                  </button>
+                  <button type="button" id="sim-trust-btn" class="btn btn-raised btn-sm">
+                    Trust This Site
+                  </button>
+                </div>
               </div>
-              <div class="score-bar-track" aria-hidden="true">
-                <div id="sim-score-bar" class="score-bar-fill"></div>
+            </aside>
+          </div>
+
+          <!-- Wide Privacy Redaction Specimen -->
+          <div class="framed-panel attachment-strip">
+            <div class="attachment-strip-head">
+              <span class="mono-tag coral">PRIVACY GUARD EXAMPLE</span>
+              <span class="mono-muted">Sensitive inputs &amp; IDs are masked before leaving the browser</span>
+            </div>
+            <div class="redaction-example-row">
+              <div>
+                <div class="mono-muted">Before (local page/message):</div>
+                <code>OTP is 849201 · PAN ABCDE1234F · +91 98765 43210 · ?token=sess_99812</code>
               </div>
-              <p id="sim-exposure-summary" class="ext-summary"></p>
+              <div>
+                <div class="mono-muted">After (sent only if cloud AI enabled):</div>
+                <code>OTP is [REDACTED_OTP] · PAN [REDACTED_ID] · [REDACTED_PHONE] · ?token=REDACTED</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Interactive Demo (Equal-Width 2-Column Checker + Live Browser Simulator) -->
+      <section id="demo" class="section-block" data-pagerisk-ignore="true">
+        <div class="container">
+          <div class="demo-header-row">
+            <div>
+              <h2 class="section-title">Check a message, link, email, offer, or screenshot</h2>
+              <p class="section-intro">
+                Text is analyzed securely; sensitive fields are masked before optional cloud analysis.
+              </p>
+            </div>
+            <div class="demo-settings-bar">
+              <label class="toggle-chip" title="Keep 100% of analysis inside your browser">
+                <input type="checkbox" id="local-only-toggle" checked />
+                <span>Local-Only Mode</span>
+              </label>
+              <input
+                type="password"
+                id="gemini-key-input"
+                class="compact-input"
+                placeholder="Optional Gemini API Key"
+                aria-label="Optional Gemini API Key"
+              />
+              <select id="gemini-model-select" class="compact-select" aria-label="Gemini model">
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+                <option value="__custom__">Custom...</option>
+              </select>
+              <input
+                type="text"
+                id="gemini-custom-model"
+                class="compact-input hidden"
+                placeholder="Custom model ID"
+                aria-label="Custom Gemini model ID"
+              />
+            </div>
+          </div>
+
+          <!-- Two Equal-Width Raised Demo Panels -->
+          <div class="demo-two-col">
+            <!-- Left Panel: Input Form -->
+            <div class="raised-panel demo-panel">
+              <div class="segmented-tabs" id="check-mode-tabs" role="tablist" aria-label="Input type">
+                <button type="button" class="seg-tab active" data-mode="message" role="tab">Paste message</button>
+                <button type="button" class="seg-tab" data-mode="link" role="tab">Check link</button>
+                <button type="button" class="seg-tab" data-mode="screenshot" role="tab">Upload screenshot</button>
+                <button type="button" class="seg-tab" data-mode="email" role="tab">Check email</button>
+                <button type="button" class="seg-tab" data-mode="offer" role="tab">Check offer</button>
+              </div>
+
+              <div class="demo-form-body">
+                <div class="field-group">
+                  <label for="check-url-input">Link or sender domain (optional)</label>
+                  <input
+                    type="text"
+                    id="check-url-input"
+                    placeholder="https://paypa1-kyc-update.top/login?token=secret"
+                  />
+                </div>
+
+                <div class="field-group">
+                  <label for="check-text-input" id="check-text-label">Suspicious message text</label>
+                  <textarea
+                    id="check-text-input"
+                    rows="5"
+                    placeholder="Paste the SMS, WhatsApp chat, email, or offer details here..."
+                  ></textarea>
+                </div>
+
+                <div id="check-screenshot-group" class="field-group hidden">
+                  <label for="check-image-input">Screenshot image (PNG, JPG, WebP)</label>
+                  <div class="upload-target">
+                    <input type="file" id="check-image-input" accept="image/*" />
+                    <label class="toggle-chip">
+                      <input type="checkbox" id="blur-preview-toggle" />
+                      <span>Blur preview locally</span>
+                    </label>
+                  </div>
+                  <div id="screenshot-preview-wrap" class="screenshot-preview-wrap hidden">
+                    <img id="screenshot-preview-img" alt="Uploaded screenshot preview" />
+                    <span class="mono-muted" id="screenshot-status-note">
+                      Preview stays in your browser. Turn off Local-Only Mode and add a Gemini key for AI image review.
+                    </span>
+                  </div>
+                </div>
+
+                <div class="utility-row">
+                  <span class="mono-muted">Examples:</span>
+                  <button type="button" class="btn btn-raised btn-xs sample-chip" data-sample="kyc-sms">Fake Bank KYC SMS</button>
+                  <button type="button" class="btn btn-raised btn-xs sample-chip" data-sample="job-dm">Crypto / Job DM</button>
+                  <button type="button" class="btn btn-raised btn-xs sample-chip" data-sample="safe-receipt">Safe Receipt</button>
+                </div>
+
+                <button type="button" id="analyze-scams-btn" class="btn btn-light-strong">
+                  Analyze for scams
+                </button>
+
+                <div id="check-redaction-preview" class="mono-muted redaction-line">
+                  Masks phones, bank/Aadhaar/PAN IDs, cards, emails, and OTPs locally.
+                </div>
+                <p class="reassurance-note">
+                  You can blur sensitive details. Do not enter passwords or OTPs anywhere.
+                </p>
+              </div>
             </div>
 
-            <div class="ext-section-title">Why This Looks Risky (4-Pillar Signals)</div>
-            <div id="sim-pillars-grid" class="pillars-grid"></div>
+            <!-- Right Panel: Progressive 4-Card Result Area -->
+            <div class="raised-panel demo-panel">
+              <div id="check-empty-state" class="empty-result-state">
+                <div class="mono-tag coral">RESULT AREA</div>
+                <h3>Run a check to see verdict, evidence, and next steps</h3>
+                <p>
+                  Answers three questions immediately: <strong>Is this risky? Why? What should I do now?</strong>
+                </p>
+              </div>
 
-            <div class="ext-section-title">What Bad Can Happen</div>
-            <div id="sim-consequences-list" class="consequences-list"></div>
+              <div id="check-results-area" class="check-results hidden">
+                <div id="result-verdict-card" class="inner-card verdict-card" role="status"></div>
+                <div id="result-evidence-card" class="inner-card"></div>
+                <div id="result-actions-card" class="inner-card"></div>
+                <div id="result-tech-drawer" class="inner-card hidden"></div>
+              </div>
 
-            <div class="ext-actions">
-              <button type="button" id="sim-highlight-btn" class="btn btn-secondary">
-                Highlight Traps: ON
+              <div class="recent-checks-block">
+                <div class="recent-header">
+                  <span class="mono-muted">RECENT CHECKS</span>
+                  <button type="button" id="clear-recent-btn" class="link-btn">Clear</button>
+                </div>
+                <div id="recent-checks-list" class="recent-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Browser Page Simulator (Preserved) -->
+      <section id="simulator" class="section-block">
+        <div class="container">
+          <div class="sim-top-bar" data-pagerisk-ignore="true">
+            <div>
+              <h2 class="section-title">Live browser page &amp; friction simulator</h2>
+              <p class="section-intro">
+                Switch scenarios to test on-page Shadow DOM banners, element highlights, and click/submit interception.
+              </p>
+            </div>
+            <div class="sim-controls-right">
+              <label id="preview-toggle-chip" class="toggle-chip">
+                <input type="checkbox" id="preview-toggle" checked />
+                <span id="preview-mode-label">In-Page Overlay</span>
+              </label>
+              <button type="button" id="privacy-toggle-btn" class="btn btn-raised btn-sm">
+                Privacy Inspector
               </button>
-              <button type="button" id="sim-trust-btn" class="btn btn-secondary">
-                Trust This Site
+              <button type="button" id="deep-scan-btn" class="btn btn-coral btn-sm">
+                Deep Scan Page
               </button>
             </div>
           </div>
-        </aside>
+
+          <div class="sim-telemetry-bar" data-pagerisk-ignore="true">
+            <div class="scenario-tabs" id="scenario-tabs" role="tablist" aria-label="Vulnerability scenarios"></div>
+            <div class="telemetry-strip">
+              <span class="badge safe" id="verdict-pill" role="status">Checking...</span>
+              <span class="mono-pill" id="scan-time-badge">Local scan: 0 ms</span>
+              <span class="mono-pill pos" id="redacted-count-badge">0 PII masked</span>
+              <span class="mono-muted" id="scan-meta"></span>
+            </div>
+          </div>
+
+          <section class="framed-panel privacy-drawer hidden" id="privacy-drawer" data-pagerisk-ignore="true">
+            <div class="privacy-header">
+              <div>
+                <strong>Privacy Inspector — Redacted Payload</strong>
+                <span class="mono-pill pos" id="privacy-counts"></span>
+              </div>
+              <button type="button" id="privacy-close-btn" class="btn btn-raised btn-xs">Close</button>
+            </div>
+            <p class="mono-muted privacy-sub">
+              Safe pages stay 100% local. Only when risk is flagged and Local-Only Mode is off does this redacted payload reach Gemini:
+            </p>
+            <pre class="privacy-pre" id="privacy-payload"></pre>
+          </section>
+
+          <div class="framed-panel browser-frame">
+            <div class="browser-bar" data-pagerisk-ignore="true">
+              <div class="address-bar">
+                <span id="lock-icon">🔒</span>
+                <span id="virtual-url-display"></span>
+              </div>
+              <div class="scenario-desc" id="scenario-desc"></div>
+            </div>
+
+            <div id="action-toast" class="action-toast hidden" data-pagerisk-ignore="true"></div>
+
+            <div id="sandbox-stage" class="sandbox-stage"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Features (6 concise items, 2-col grid, top hairline dividers) -->
+      <section id="features" class="section-block" data-pagerisk-ignore="true">
+        <div class="container">
+          <h2 class="section-title">Features built for calm verification</h2>
+          <div class="features-grid">
+            <article class="feature-item">
+              <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              <h3>Pre-action friction</h3>
+              <p>Pauses risky form submits, credential pastes, and spoofed link clicks with plain-English consequence warnings before data leaves.</p>
+            </article>
+
+            <article class="feature-item">
+              <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                <path d="M14 2v6h6" />
+              </svg>
+              <h3>Evidence over bare scores</h3>
+              <p>Labels signals as Strong, Moderate, or Context needed with exact quoted text and defanged destination links.</p>
+            </article>
+
+            <article class="feature-item">
+              <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 1v22" />
+                <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+              </svg>
+              <h3>UPI &amp; advance-fee awareness</h3>
+              <p>Recognizes regional Indian and global scams—₹1 verification tricks, fake KYC deadlines, and crypto job deposits.</p>
+            </article>
+
+            <article class="feature-item">
+              <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0110 0v4" />
+              </svg>
+              <h3>Strict local PII masking</h3>
+              <p>Strips form inputs, emails, phone numbers, Aadhaar/PAN IDs, bank accounts, cards, OTPs, and URL tokens prior to optional cloud review.</p>
+            </article>
+
+            <article class="feature-item">
+              <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+              </svg>
+              <h3>Webmail &amp; chat scoping</h3>
+              <p>Evaluates suspicious messages inside Gmail or WhatsApp Web independently so trusted host apps are not falsely flagged.</p>
+            </article>
+
+            <article class="feature-item">
+              <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 17l6-6-6-6" />
+                <path d="M12 19h8" />
+              </svg>
+              <h3>Zero-key resilience</h3>
+              <p>Full detection, explanations, highlights, and pre-action friction work offline in Local-Only Mode without any API key.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. How It Works (4 numbered rows) -->
+      <section class="section-block" data-pagerisk-ignore="true">
+        <div class="container">
+          <h2 class="section-title">How it works</h2>
+          <div class="how-list">
+            <div class="how-row">
+              <span class="how-num">01</span>
+              <div>
+                <strong>Inspect locally in under 50 ms.</strong>
+                <span> Stage 1 evaluates URL integrity, form targets, third-party script exposure, and psychological pressure tactics directly in the browser.</span>
+              </div>
+            </div>
+            <div class="how-row">
+              <span class="how-num">02</span>
+              <div>
+                <strong>Mask sensitive data automatically.</strong>
+                <span> Passwords, OTPs, emails, phone numbers, IDs, and URL tokens are stripped before any optional cloud call leaves the page.</span>
+              </div>
+            </div>
+            <div class="how-row">
+              <span class="how-num">03</span>
+              <div>
+                <strong>Explain consequences clearly.</strong>
+                <span> Separates deterministic Detected Facts from optional Gemini AI Interpretation, pairing signals with tailored next steps.</span>
+              </div>
+            </div>
+            <div class="how-row">
+              <span class="how-num">04</span>
+              <div>
+                <strong>Pause before irreversible harm.</strong>
+                <span> Capture-phase listeners intercept risky submits, clicks, and pastes inside an isolated Shadow DOM confirmation dialog.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Why It Exists -->
+      <section class="section-block" data-pagerisk-ignore="true">
+        <div class="container prose-narrow">
+          <h2 class="section-title">Why it exists</h2>
+          <p class="section-prose">
+            Brand-new phishing pages and social-engineering messages slip past static URL blocklists every hour. When someone is worried about a suspended account or excited by a job offer, a bare warning icon is easy to dismiss. PageRisk turns invisible browser and linguistic traps into calm, specific evidence right at the moment a decision is made.
+          </p>
+          <p class="mono-signature">PageRisk · PromptWars x Sphoorthy Engineering College · 2026</p>
+        </div>
+      </section>
+
+      <!-- 9. Install (2-column instructions) -->
+      <section id="install" class="section-block" data-pagerisk-ignore="true">
+        <div class="container">
+          <h2 class="section-title">Install the Chrome MV3 extension</h2>
+          <div class="install-grid">
+            <div>
+              <ol class="install-list">
+                <li>Download and unzip <code>pagerisk-extension.zip</code>.</li>
+                <li>Open <code>chrome://extensions</code> and enable <strong>Developer mode</strong> (top right).</li>
+                <li>Click <strong>Load unpacked</strong>, pick the unzipped folder, and reload this page to verify the live handshake.</li>
+              </ol>
+              <div class="install-cta-row">
+                <a
+                  href="./pagerisk-extension.zip"
+                  download="pagerisk-extension.zip"
+                  class="btn btn-coral"
+                >
+                  Download .zip
+                </a>
+                <a
+                  href="https://github.com/tejasec/PageRisk"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-raised"
+                >
+                  GitHub Repository
+                </a>
+              </div>
+            </div>
+            <div>
+              <div class="mono-muted code-label">Build from source (Node 20+ / Vite)</div>
+              <pre class="code-block"><code>git clone https://github.com/tejasec/PageRisk.git
+cd PageRisk
+npm install
+npm test
+npm run build
+# Unpacked extension -&gt; dist/extension/</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 10. Footer -->
+    <footer class="site-footer" data-pagerisk-ignore="true">
+      <div class="container footer-inner">
+        <div class="footer-meta">
+          <span>PageRisk v1.0.0 · Local-first Chrome MV3 Extension &amp; Web Vulnerability Guard</span>
+          <div class="footer-links">
+            <a href="https://github.com/tejasec/PageRisk" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://github.com/tejasec/PageRisk/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">Releases</a>
+            <a href="./pagerisk-extension.zip" download="pagerisk-extension.zip">Extension .zip</a>
+          </div>
+        </div>
+        <a href="#top" class="back-to-top">Back to top ↑</a>
       </div>
-    </section>
+    </footer>
 
     <script type="module" src="./main.ts"></script>
   </body>

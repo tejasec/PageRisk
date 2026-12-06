@@ -59,36 +59,32 @@ const SAMPLE_PRESETS: Record<string, { mode: CheckMode; url: string; text: strin
   },
 };
 
-const CHECK_LABELS: Record<CheckMode, { label: string; placeholder: string; showUrl: boolean }> = {
+const CHECK_LABELS: Record<CheckMode, { label: string; placeholder: string }> = {
   message: {
     label: 'Suspicious SMS or chat message',
     placeholder: 'Paste the SMS, WhatsApp, or Telegram message here...',
-    showUrl: true,
   },
   link: {
     label: 'Optional message context around this link',
     placeholder: 'Optional: paste any text that came with the link...',
-    showUrl: true,
   },
   screenshot: {
     label: 'Optional text or note from the screenshot',
     placeholder: 'Optional: describe what the screenshot asks you to do (or leave blank)...',
-    showUrl: true,
   },
   email: {
     label: 'Suspicious email body',
     placeholder: 'Paste the email text (without passwords or private keys)...',
-    showUrl: true,
   },
   offer: {
     label: 'Offer, prize, or listing details',
     placeholder: 'Paste the job offer, prize notice, or product listing copy...',
-    showUrl: true,
   },
 };
 
-// Header & controls
+// Header & Settings Controls
 const extStatusPill = document.getElementById('ext-status-pill') as HTMLElement;
+const extStatusText = document.getElementById('ext-status-text') as HTMLElement;
 const previewToggleChip = document.getElementById('preview-toggle-chip') as HTMLElement;
 const previewToggle = document.getElementById('preview-toggle') as HTMLInputElement;
 const previewLabel = document.getElementById('preview-mode-label') as HTMLElement;
@@ -96,21 +92,19 @@ const localOnlyToggle = document.getElementById('local-only-toggle') as HTMLInpu
 const geminiKeyInput = document.getElementById('gemini-key-input') as HTMLInputElement;
 const geminiModelSelect = document.getElementById('gemini-model-select') as HTMLSelectElement;
 const geminiCustomModelInput = document.getElementById('gemini-custom-model') as HTMLInputElement;
+
+// Simulator Telemetry & Privacy Controls
 const verdictPillEl = document.getElementById('verdict-pill') as HTMLElement;
 const scanTimeBadgeEl = document.getElementById('scan-time-badge') as HTMLElement;
 const redactedCountBadgeEl = document.getElementById('redacted-count-badge') as HTMLElement;
 const scanMetaEl = document.getElementById('scan-meta') as HTMLElement;
-const installGuideBtn = document.getElementById('install-guide-btn') as HTMLButtonElement;
-const installGuidePanel = document.getElementById('install-guide-panel') as HTMLElement;
-const installGuideClose = document.getElementById('install-guide-close') as HTMLButtonElement;
-const downloadExtLink = document.getElementById('download-ext-link') as HTMLAnchorElement;
 const privacyToggleBtn = document.getElementById('privacy-toggle-btn') as HTMLButtonElement;
 const privacyCloseBtn = document.getElementById('privacy-close-btn') as HTMLButtonElement;
 const privacyDrawer = document.getElementById('privacy-drawer') as HTMLElement;
 const privacyCountsEl = document.getElementById('privacy-counts') as HTMLElement;
 const privacyPayloadEl = document.getElementById('privacy-payload') as HTMLElement;
 
-// Calm Check workspace elements
+// Check Workspace Elements
 const checkModeTabsEl = document.getElementById('check-mode-tabs') as HTMLElement;
 const checkUrlInput = document.getElementById('check-url-input') as HTMLInputElement;
 const checkTextLabel = document.getElementById('check-text-label') as HTMLLabelElement;
@@ -123,6 +117,7 @@ const screenshotPreviewImg = document.getElementById('screenshot-preview-img') a
 const screenshotStatusNote = document.getElementById('screenshot-status-note') as HTMLElement;
 const analyzeScamsBtn = document.getElementById('analyze-scams-btn') as HTMLButtonElement;
 const checkRedactionPreview = document.getElementById('check-redaction-preview') as HTMLElement;
+const checkEmptyState = document.getElementById('check-empty-state') as HTMLElement;
 const checkResultsArea = document.getElementById('check-results-area') as HTMLElement;
 const resultVerdictCard = document.getElementById('result-verdict-card') as HTMLElement;
 const resultEvidenceCard = document.getElementById('result-evidence-card') as HTMLElement;
@@ -131,7 +126,7 @@ const resultTechDrawer = document.getElementById('result-tech-drawer') as HTMLEl
 const recentChecksList = document.getElementById('recent-checks-list') as HTMLElement;
 const clearRecentBtn = document.getElementById('clear-recent-btn') as HTMLButtonElement;
 
-// Simulator elements
+// Simulator Elements
 const tabsEl = document.getElementById('scenario-tabs') as HTMLElement;
 const stageEl = document.getElementById('sandbox-stage') as HTMLElement;
 const urlDisplayEl = document.getElementById('virtual-url-display') as HTMLElement;
@@ -140,7 +135,7 @@ const scenarioDescEl = document.getElementById('scenario-desc') as HTMLElement;
 const deepScanBtn = document.getElementById('deep-scan-btn') as HTMLButtonElement;
 const actionToastEl = document.getElementById('action-toast') as HTMLElement;
 
-// Side-by-side popup preview elements
+// Side-by-side Extension Popup Preview Elements
 const simDomainLabelEl = document.getElementById('sim-domain-label') as HTMLElement;
 const simTlsBadgeEl = document.getElementById('sim-tls-badge') as HTMLElement;
 const simStatusBadgeEl = document.getElementById('sim-status-badge') as HTMLElement;
@@ -234,27 +229,27 @@ function syncExtensionDetection(): void {
     previewToggle.disabled = true;
     previewLabel.textContent = 'Extension Handshake OK';
     previewToggleChip.classList.add('hidden');
-    extStatusPill.className = 'mode-pill live';
-    extStatusPill.textContent = 'Live Chrome Extension Detected';
+    extStatusPill.classList.add('live');
+    extStatusText.textContent = 'Live extension';
     overlay?.destroy();
     friction?.destroy();
     overlay = null;
     friction = null;
   } else {
     previewToggle.disabled = false;
-    previewLabel.textContent = 'In-Page Overlay Preview';
+    previewLabel.textContent = 'In-Page Overlay';
     previewToggleChip.classList.remove('hidden');
-    extStatusPill.className = 'mode-pill preview';
-    extStatusPill.textContent = 'Interactive Browser Preview Mode';
+    extStatusPill.classList.remove('live');
+    extStatusText.textContent = 'Preview mode';
   }
 }
 
 // ==========================================
-// Part 2: Calm "Check" Workspace Logic
+// Calm "Check" Workspace Logic
 // ==========================================
 function switchCheckMode(mode: CheckMode): void {
   activeCheckMode = mode;
-  checkModeTabsEl.querySelectorAll('.check-tab').forEach((btn) => {
+  checkModeTabsEl.querySelectorAll('.seg-tab').forEach((btn) => {
     btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
   });
   const cfg = CHECK_LABELS[mode];
@@ -263,14 +258,14 @@ function switchCheckMode(mode: CheckMode): void {
   checkScreenshotGroup.classList.toggle('hidden', mode !== 'screenshot');
 }
 
-checkModeTabsEl.querySelectorAll('.check-tab').forEach((btn) => {
+checkModeTabsEl.querySelectorAll('.seg-tab').forEach((btn) => {
   btn.addEventListener('click', () => {
     const mode = (btn.getAttribute('data-mode') as CheckMode) || 'message';
     switchCheckMode(mode);
   });
 });
 
-document.querySelectorAll<HTMLButtonElement>('.check-sample-row .sample-chip').forEach((chip) => {
+document.querySelectorAll<HTMLButtonElement>('.sample-chip').forEach((chip) => {
   chip.addEventListener('click', () => {
     const key = chip.getAttribute('data-sample') ?? '';
     const preset = SAMPLE_PRESETS[key];
@@ -305,7 +300,7 @@ checkImageInput.addEventListener('change', () => {
       ? 'Local-Only Mode is ON: screenshot stays 100% in your browser.'
       : geminiKeyInput.value.trim()
         ? 'Screenshot ready for optional Gemini multimodal review.'
-        : 'No Gemini key configured: screenshot preview stays local; paste any text from it below for instant checks.';
+        : 'No Gemini key configured: screenshot preview stays local; paste any text below for instant checks.';
   };
   reader.readAsDataURL(file);
 });
@@ -326,7 +321,7 @@ function loadRecentChecks(): RecentCheckEntry[] {
 
 function saveRecentCheck(entry: RecentCheckEntry): void {
   const list = loadRecentChecks().filter((item) => item.id !== entry.id);
-  const updated = [entry, ...list].slice(0, 6);
+  const updated = [entry, ...list].slice(0, 5);
   localStorage.setItem(RECENT_CHECKS_STORAGE, JSON.stringify(updated));
   renderRecentChecks();
 }
@@ -337,8 +332,8 @@ function renderRecentChecks(): void {
 
   if (list.length === 0) {
     const empty = document.createElement('div');
-    empty.className = 'screenshot-note';
-    empty.textContent = 'No recent checks yet. Paste a message, link, or screenshot above to test.';
+    empty.className = 'mono-muted';
+    empty.textContent = 'No recent checks yet.';
     recentChecksList.append(empty);
     return;
   }
@@ -361,7 +356,7 @@ function renderRecentChecks(): void {
     summary.textContent = `${item.headline} — ${item.summary}`;
 
     const time = document.createElement('span');
-    time.className = 'screenshot-note';
+    time.className = 'mono-muted';
     time.textContent = item.timestamp;
 
     left.append(chip, summary);
@@ -386,6 +381,7 @@ function renderCheckResults(
   analysis: AnalysisResult,
   redacted: RedactedPayload,
 ): void {
+  checkEmptyState.classList.add('hidden');
   checkResultsArea.classList.remove('hidden');
 
   const level = analysis.riskLevel;
@@ -393,7 +389,7 @@ function renderCheckResults(
   const icon = level === 'high' ? '⚠️' : level === 'caution' ? '❓' : '🛡️';
 
   // 1. Verdict Card
-  resultVerdictCard.className = `result-card verdict-card ${level}`;
+  resultVerdictCard.className = `inner-card verdict-card ${level}`;
   while (resultVerdictCard.firstChild) resultVerdictCard.firstChild.remove();
 
   const vTop = document.createElement('div');
@@ -403,8 +399,8 @@ function renderCheckResults(
   vBadge.textContent = `${icon} ${copy.label.toUpperCase()}`;
 
   const vMeta = document.createElement('span');
-  vMeta.className = 'mini-badge privacy';
-  vMeta.textContent = `${redacted.counts.total} sensitive item(s) masked · ${heuristic.scanDurationMs} ms`;
+  vMeta.className = 'mono-pill pos';
+  vMeta.textContent = `${redacted.counts.total} masked · ${heuristic.scanDurationMs} ms`;
   vTop.append(vBadge, vMeta);
 
   const vTitle = document.createElement('h3');
@@ -504,7 +500,7 @@ function renderCheckResults(
 
   const copyBtn = document.createElement('button');
   copyBtn.type = 'button';
-  copyBtn.className = 'btn btn-primary';
+  copyBtn.className = 'btn btn-coral btn-xs';
   copyBtn.textContent = 'Copy safe advice';
   copyBtn.addEventListener('click', () => {
     const adviceText = [
@@ -520,12 +516,12 @@ function renderCheckResults(
 
   const reportBtn = document.createElement('button');
   reportBtn.type = 'button';
-  reportBtn.className = 'btn btn-secondary';
+  reportBtn.className = 'btn btn-raised btn-xs';
   reportBtn.textContent = 'Report scam';
 
   const techBtn = document.createElement('button');
   techBtn.type = 'button';
-  techBtn.className = 'btn btn-ghost';
+  techBtn.className = 'btn btn-raised btn-xs';
   techBtn.textContent = 'See technical details';
 
   btnRow.append(copyBtn, reportBtn, techBtn);
@@ -534,11 +530,11 @@ function renderCheckResults(
   const reportBox = document.createElement('div');
   reportBox.className = 'report-box hidden';
   reportBox.textContent =
-    'Reporting steps: (1) Forward phishing SMS/calls to your national cybercrime portal (e.g., cybercrime.gov.in / 1930 in India, reportfraud.ftc.gov in US), (2) Block and report the sender inside WhatsApp/Gmail, (3) Download the redacted evidence summary below. ';
+    'Reporting steps: (1) Report phishing SMS/calls to your national cybercrime portal (cybercrime.gov.in / 1930 in India, reportfraud.ftc.gov in US), (2) Block the sender in WhatsApp/Gmail, (3) Download the redacted evidence summary below. ';
 
   const dlSummaryBtn = document.createElement('button');
   dlSummaryBtn.type = 'button';
-  dlSummaryBtn.className = 'btn btn-secondary btn-xs';
+  dlSummaryBtn.className = 'btn btn-raised btn-xs';
   dlSummaryBtn.textContent = 'Download evidence (.txt)';
   dlSummaryBtn.addEventListener('click', () => {
     const content = [
@@ -572,7 +568,6 @@ function renderCheckResults(
       : 'Hide technical details';
   });
 
-  // Feedback bar + AI disclaimer
   const fbStrip = document.createElement('div');
   fbStrip.className = 'feedback-strip';
   const fbMsg = document.createElement('span');
@@ -587,7 +582,7 @@ function renderCheckResults(
     b.addEventListener('click', () => {
       fbBtns.querySelectorAll('.fb-btn').forEach((x) => x.classList.remove('selected'));
       b.classList.add('selected');
-      fbMsg.textContent = 'Thanks — feedback saved locally. AI can be wrong.';
+      fbMsg.textContent = 'Feedback saved locally. AI can be wrong.';
     });
     fbBtns.append(b);
   }
@@ -607,7 +602,7 @@ function renderCheckResults(
       : 'HTTP (unencrypted—anyone on the network can read inputs)'
   } · External scripts: ${heuristic.surface.thirdPartyScriptCount} · External form targets: ${
     heuristic.surface.externalFormCount
-  } · Mismatched links: ${heuristic.surface.mismatchedLinkCount} · Redacted items: ${
+  } · Mismatched links: ${heuristic.surface.mismatchedLinkCount} · Redacted: ${
     redacted.counts.inputsStripped
   } inputs, ${redacted.counts.emails} emails, ${redacted.counts.phones} phones, ${
     redacted.counts.idsOrAccounts
@@ -659,7 +654,7 @@ async function runCalmCheck(): Promise<void> {
     });
   } finally {
     analyzeScamsBtn.disabled = false;
-    analyzeScamsBtn.textContent = '🔍 Analyze for scams';
+    analyzeScamsBtn.textContent = 'Analyze for scams';
   }
 }
 
@@ -668,12 +663,12 @@ analyzeScamsBtn.addEventListener('click', () => {
 });
 
 // ==========================================
-// Preserved Live Simulator & Extension Preview
+// Live Browser Simulator & Extension Preview
 // ==========================================
 function showActionToast(outcome: 'cancelled' | 'proceeded', message: string): void {
   actionToastEl.className = `action-toast ${outcome}`;
   actionToastEl.textContent =
-    outcome === 'cancelled' ? `🛡️ Protected: ${message}` : `⚠️ Override: ${message}`;
+    outcome === 'cancelled' ? `Protected: ${message}` : `Override: ${message}`;
   actionToastEl.classList.remove('hidden');
 }
 
@@ -687,7 +682,7 @@ function updatePrivacyInspector(heuristic: HeuristicResult): RedactedPayload {
 
   const c = redacted.counts;
   privacyCountsEl.textContent =
-    `${c.total} item(s) masked (${c.inputsStripped} inputs, ${c.emails} emails, ${c.phones} phones, ${c.idsOrAccounts} ID/accts, ${c.cardsOrOtps} OTP/cards, ${c.urlTokens} URL tokens)`;
+    `${c.total} masked (${c.inputsStripped} inputs, ${c.emails} emails, ${c.phones} phones, ${c.idsOrAccounts} ID/accts, ${c.cardsOrOtps} OTP/cards, ${c.urlTokens} URL tokens)`;
   redactedCountBadgeEl.textContent = `${c.total} PII masked`;
 
   privacyPayloadEl.textContent = JSON.stringify(
@@ -755,7 +750,7 @@ function renderPopupPreview(heuristic: HeuristicResult, analysis: AnalysisResult
       : 'Detected Facts';
   simScoreBarEl.style.width = `${Math.max(6, vScore)}%`;
   simScoreBarEl.style.background =
-    effectiveLevel === 'high' ? '#dc2626' : effectiveLevel === 'caution' ? '#d97706' : '#3b82f6';
+    effectiveLevel === 'high' ? '#f2877b' : effectiveLevel === 'caution' ? '#e3b55b' : '#6fcf8a';
 
   simExposureSummaryEl.textContent = analysis.howYouAreVulnerable || heuristic.exposureSummary;
 
@@ -818,7 +813,7 @@ function renderPopupPreview(heuristic: HeuristicResult, analysis: AnalysisResult
 
 function updateTelemetryUI(heuristic: HeuristicResult, analysis: AnalysisResult): void {
   const copy = getRiskCopy(analysis.riskLevel);
-  verdictPillEl.className = `telemetry-pill ${analysis.riskLevel}`;
+  verdictPillEl.className = `badge ${analysis.riskLevel}`;
   verdictPillEl.textContent = `${copy.label.toUpperCase()} · ${heuristic.vulnerabilityScore}/100`;
   scanTimeBadgeEl.textContent = `Local scan: ${heuristic.scanDurationMs} ms`;
   if (analysis.source === 'gemini') {
@@ -875,7 +870,7 @@ async function runDeepScanSimulator(): Promise<void> {
     }
   } finally {
     deepScanBtn.disabled = false;
-    deepScanBtn.textContent = 'Deep Scan Active Page';
+    deepScanBtn.textContent = 'Deep Scan Page';
   }
 }
 
@@ -951,18 +946,6 @@ privacyToggleBtn.addEventListener('click', () => {
 
 privacyCloseBtn.addEventListener('click', () => {
   privacyDrawer.classList.add('hidden');
-});
-
-installGuideBtn.addEventListener('click', () => {
-  installGuidePanel.classList.toggle('hidden');
-});
-
-installGuideClose.addEventListener('click', () => {
-  installGuidePanel.classList.add('hidden');
-});
-
-downloadExtLink.addEventListener('click', () => {
-  installGuidePanel.classList.remove('hidden');
 });
 
 simHighlightBtn.addEventListener('click', () => {
