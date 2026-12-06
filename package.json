@@ -1,0 +1,23 @@
+{
+  "name": "pagerisk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PageRisk — AI Scam Shield & Live Web Vulnerability Guard: detects scams, explains risks calmly, and prevents harm.",
+  "scripts": {
+    "dev": "vite --config vite.sandbox.config.ts",
+    "build": "tsc --noEmit && vite build --config vite.sandbox.config.ts && node scripts/build-extension.mjs",
+    "build:sandbox": "vite build --config vite.sandbox.config.ts",
+    "build:extension": "node scripts/build-extension.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.32",
+    "jsdom": "^26.1.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.3",
+    "vitest": "^3.0.9"
+  }
+}

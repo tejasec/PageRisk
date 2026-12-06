@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PageRisk — AI Scam Shield &amp; Live Web Guard</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <div class="popup">
+      <header class="header">
+        <div class="title-row">
+          <span class="shield" aria-hidden="true">🛡️</span>
+          <div>
+            <h1>PageRisk</h1>
+            <div class="domain-row">
+              <span id="domain-label" class="domain-text">Checking active tab...</span>
+              <span id="tls-badge" class="tls-badge">HTTPS</span>
+            </div>
+          </div>
+        </div>
+        <span id="status-badge" class="badge safe" role="status">READY</span>
+      </header>
+
+      <section class="score-panel" id="score-panel">
+        <div class="verdict-headline" id="verdict-headline">Checking this page...</div>
+        <div class="supportive-note" id="supportive-note">
+          Sensitive fields are masked locally before any optional cloud check.
+        </div>
+        <div class="score-top">
+          <span class="primary-action-chip" id="primary-action-chip">Verify details</span>
+          <div class="mini-telemetry">
+            <span class="mini-pill" id="scan-ms-pill">Local scan: -- ms</span>
+            <span class="mini-pill privacy" id="pii-pill">0 PII masked</span>
+          </div>
+        </div>
+        <div class="score-bar-track" aria-hidden="true">
+          <div class="score-bar-fill" id="score-bar-fill"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="consequences-section">
+        <div class="section-heading">What Bad Can Happen</div>
+        <div class="consequences-list" id="consequences-list"></div>
+      </section>
+
+      <section class="panel" id="pillars-section">
+        <div class="section-heading">Why This Looks Risky (4-Pillar Signals)</div>
+        <div class="pillars-grid" id="pillars-grid"></div>
+        <div class="signals-list" id="signals-list"></div>
+      </section>
+
+      <section class="panel" id="guided-section">
+        <div class="section-heading">What to Do</div>
+        <ol class="guided-steps" id="guided-steps"></ol>
+      </section>
+
+      <section class="actions-grid">
+        <button type="button" id="deep-scan-btn" class="btn btn-primary">
+          Deep Analyze with Gemini
+        </button>
+        <button type="button" id="highlight-toggle-btn" class="btn btn-secondary">
+          Highlight Traps: ON
+        </button>
+        <button type="button" id="trust-toggle-btn" class="btn btn-secondary">
+          Trust This Site
+        </button>
+        <button type="button" id="settings-toggle-btn" class="btn btn-ghost">
+          Privacy &amp; AI Settings
+        </button>
+      </section>
+
+      <section class="panel hidden" id="settings-drawer">
+        <div class="section-heading">Privacy &amp; Gemini Settings</div>
+        <label class="toggle-row">
+          <input type="checkbox" id="local-only-checkbox" />
+          <span>Local-Only Mode (never send text to cloud)</span>
+        </label>
+        <label class="field-label" for="api-key-input">Gemini API Key (Stored Locally)</label>
+        <div class="row">
+          <input type="password" id="api-key-input" placeholder="AIza..." />
+          <button type="button" id="save-key-btn" class="btn btn-secondary">Save</button>
+        </div>
+        <label class="field-label" for="model-select">Gemini Model</label>
+        <select id="model-select" class="select">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Default)</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+          <option value="__custom__">Custom model...</option>
+        </select>
+        <input type="text" id="model-input" class="hidden" placeholder="Enter custom Gemini model ID" />
+        <p class="hint" id="save-status"></p>
+        <div class="footer-row">
+          <span id="trusted-count">Trusted domains: 0</span>
+          <button type="button" id="reset-trusted-btn" class="link-btn">Reset Trusted</button>
+        </div>
+      </section>
+
+      <footer class="feedback-bar">
+        <span class="ai-note" id="ai-disclaimer">AI can be wrong · Verify important actions</span>
+        <div class="fb-group" id="popup-feedback-group">
+          <button type="button" class="fb-btn" data-fb="helpful">Helpful</button>
+          <button type="button" class="fb-btn" data-fb="not-helpful">Not helpful</button>
+          <button type="button" class="fb-btn" data-fb="incorrect">Incorrect</button>
+        </div>
+      </footer>
+    </div>
+    <script src="./popup.js"></script>
+  </body>
+</html>
