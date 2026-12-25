@@ -1017,7 +1017,9 @@ export function analyzePage(
     }
   }
 
-  let rawScore = findings.reduce((acc, item) => acc + item.points, 0);
+  const dedupedFindings = deduplicateFindings(findings);
+
+  let rawScore = dedupedFindings.reduce((acc, item) => acc + item.points, 0);
   if (isAllowlistedHost && !isMessageScoped) {
     rawScore = Math.max(0, Math.round(rawScore * 0.4));
   }
@@ -1036,7 +1038,7 @@ export function analyzePage(
     mismatchedLinkCount,
   };
 
-  const pillars = buildPillars(findings, surface, matchedImpersonatedBrand);
+  const pillars = buildPillars(dedupedFindings, surface, matchedImpersonatedBrand);
   const vulnerabilityScore = Math.max(
     score,
     Math.min(100, Math.round(pillars.reduce((sum, p) => sum + p.score, 0) * 0.65)),
@@ -1074,8 +1076,8 @@ export function analyzePage(
     hostname,
   );
 
-  const scamType = deriveScamType(riskLevel, matchedImpersonatedBrand, tactics, findings, hasInsecureHttpWithInputs);
-  const summary = deriveSummary(riskLevel, scamType, findings);
+  const scamType = deriveScamType(riskLevel, matchedImpersonatedBrand, tactics, dedupedFindings, hasInsecureHttpWithInputs);
+  const summary = deriveSummary(riskLevel, scamType, dedupedFindings);
   const safeActions = deriveGuidedActions(
     riskLevel,
     inferredScenario,
@@ -1105,7 +1107,7 @@ export function analyzePage(
     pillars,
     consequences,
     surface,
-    findings: findings.slice(0, 6),
+    findings: dedupedFindings.slice(0, 6),
     tactics,
     quotedPhrases: quotedPhrases.slice(0, 5),
     safeActions,
@@ -1113,6 +1115,50 @@ export function analyzePage(
     flaggedElements,
     scanDurationMs: Math.max(1, Math.round(endMs - startMs)),
   };
+}
+
+/** Merge findings sharing the same category/title and combine their matched quotes. */
+function deduplicateFindings(items: SignalFinding[]): SignalFinding[] {
+  const byKey = new Map<string, { finding: SignalFinding; quotes: string[] }>();
+
+  for (const item of items) {
+    const key = `${item.category}::${item.title}`;
+    const snippet = (item.quote || item.evidenceValue || '').trim();
+    const existing = byKey.get(key);
+
+    if (!existing) {
+      byKey.set(key, {
+        finding: { ...item },
+        quotes: snippet ? [snippet] : [],
+      });
+      continue;
+    }
+
+    existing.finding.points += item.points;
+    if (item.severity === 'high' || (item.severity === 'medium' && existing.finding.severity === 'low')) {
+      existing.finding.severity = item.severity;
+    }
+    if (
+      item.strength === 'Strong' ||
+      existing.finding.points >= 15 ||
+      (item.strength === 'Moderate' && existing.finding.strength === 'Context needed')
+    ) {
+      existing.finding.strength = item.strength === 'Strong' || existing.finding.points >= 15 ? 'Strong' : 'Moderate';
+    }
+    if (snippet && !existing.quotes.includes(snippet)) {
+      existing.quotes.push(snippet);
+    }
+  }
+
+  return Array.from(byKey.values()).map(({ finding, quotes }) => {
+    if (quotes.length > 1) {
+      const combined = quotes.slice(0, 4).map((q) => `"${q}"`).join(' · ');
+      finding.evidenceValue = combined;
+      finding.quote = quotes[0];
+      finding.detail = `Matched phrasing: ${combined}.`;
+    }
+    return finding;
+  });
 }
 
 function inferScenario(

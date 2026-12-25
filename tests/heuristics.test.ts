@@ -140,4 +140,22 @@ describe('heuristics.analyzePage', () => {
     expect(result.score).toBe(0);
     expect(result.scamType).toBe('Trusted Domain');
   });
+
+  it('deduplicates repeated findings with the same title and combines matched quotes', () => {
+    const repeatedOffer = mountHtml(`
+      <p>Claim ₹5,000 cashback right away from this portal before the special voucher link closes tonight.</p>
+      <p>Users also receive extra rewards after submitting details and confirming their wallet eligibility status here.</p>
+      <p>Our remote desk promises guaranteed daily income for every new member plus a small verification fee.</p>
+    `);
+    const result = analyzePage(repeatedOffer, {
+      url: 'https://web.whatsapp.com/',
+      isMessageContainer: true,
+    });
+
+    const rewardFindings = result.findings.filter(
+      (f) => f.title === 'Unrealistic Reward / Fake UPI Offer language',
+    );
+    expect(rewardFindings).toHaveLength(1);
+    expect(rewardFindings[0]!.evidenceValue).toContain('·');
+  });
 });
