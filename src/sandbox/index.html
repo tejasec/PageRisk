@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PageRisk — AI Scam Shield &amp; Live Web Vulnerability Guard</title>
+    <title>PageRisk — Local-First Chrome MV3 Web Vulnerability &amp; Scam Checker</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -272,7 +272,7 @@
         </div>
       </section>
 
-      <!-- 5. Interactive Demo (Equal-Width 2-Column Checker + Live Browser Simulator) -->
+      <!-- 5. Interactive Demo (Single-Column Stacked Checker) -->
       <section id="demo" class="section-block" data-pagerisk-ignore="true">
         <div class="container">
           <div class="demo-header-row">
@@ -286,6 +286,14 @@
               <label class="toggle-chip" title="Keep 100% of analysis inside your browser">
                 <input type="checkbox" id="local-only-toggle" checked />
                 <span>Local-Only Mode</span>
+              </label>
+              <label
+                id="preview-toggle-chip"
+                class="toggle-chip"
+                title="Preview the floating Chrome extension popup and trap warnings before downloading"
+              >
+                <input type="checkbox" id="preview-toggle" />
+                <span id="preview-mode-label">Chrome Extension Preview (before downloading)</span>
               </label>
               <input
                 type="password"
@@ -309,9 +317,9 @@
             </div>
           </div>
 
-          <!-- Two Equal-Width Raised Demo Panels -->
-          <div class="demo-two-col">
-            <!-- Left Panel: Input Form -->
+          <!-- Single-Column Stacked Checker Panels -->
+          <div class="demo-stack">
+            <!-- Top Panel: Input Form -->
             <div class="raised-panel demo-panel">
               <div class="segmented-tabs" id="check-mode-tabs" role="tablist" aria-label="Input type">
                 <button type="button" class="seg-tab active" data-mode="message" role="tab">Paste message</button>
@@ -377,7 +385,7 @@
               </div>
             </div>
 
-            <!-- Right Panel: Progressive 4-Card Result Area -->
+            <!-- Bottom Panel: Progressive 4-Card Result Area & Recent Checks -->
             <div class="raised-panel demo-panel">
               <div id="check-empty-state" class="empty-result-state">
                 <span class="status-pill info">ℹ Ready to check</span>
@@ -417,10 +425,6 @@
               </p>
             </div>
             <div class="sim-controls-right">
-              <label id="preview-toggle-chip" class="toggle-chip">
-                <input type="checkbox" id="preview-toggle" checked />
-                <span id="preview-mode-label">In-Page Overlay</span>
-              </label>
               <button type="button" id="privacy-toggle-btn" class="btn btn-raised btn-sm">
                 Privacy Inspector
               </button>
@@ -574,7 +578,7 @@
           <p class="section-prose">
             Brand-new phishing pages and social-engineering messages slip past static URL blocklists every hour. When someone is worried about a suspended account or excited by a job offer, a bare warning icon is easy to dismiss. PageRisk turns invisible browser and linguistic traps into calm, specific evidence right at the moment a decision is made.
           </p>
-          <p class="mono-signature">PageRisk · PromptWars x Sphoorthy Engineering College · 2026</p>
+          <p class="mono-signature">PageRisk · Open-source · Local-first Chrome MV3 Extension</p>
         </div>
       </section>
 

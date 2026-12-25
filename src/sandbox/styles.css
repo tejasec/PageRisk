@@ -826,14 +826,15 @@ code {
   word-break: break-word;
 }
 
-/* 5. Interactive Demo (Equal-Width 2-Column) */
+/* 5. Interactive Demo (Single-Column Stacked Checker) */
 .demo-header-row {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 14px;
-  margin-bottom: 20px;
+  max-width: 900px;
+  margin: 0 auto 20px;
 }
 
 .demo-header-row .section-intro {
@@ -875,11 +876,19 @@ code {
   width: 175px;
 }
 
-.demo-two-col {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+.demo-stack {
+  display: flex;
+  flex-direction: column;
   gap: 20px;
-  align-items: start;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.demo-panel {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .raised-panel {
@@ -893,8 +902,9 @@ code {
 .segmented-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px;
+  gap: 8px;
+  padding: 6px;
+  width: 100%;
   background: var(--surface-subtle);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
@@ -902,15 +912,16 @@ code {
 }
 
 .seg-tab {
-  flex: 1;
-  min-width: 90px;
-  padding: 7px 8px;
+  flex: 1 1 130px;
+  min-width: 0;
+  white-space: nowrap;
+  padding: 8px 10px;
   border: none;
   border-radius: 9px;
   background: transparent;
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -925,12 +936,16 @@ code {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  width: 100%;
+  min-width: 0;
 }
 
 .field-group {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  width: 100%;
+  min-width: 0;
 }
 
 .field-group label {
@@ -950,6 +965,11 @@ code {
   font-family: inherit;
   font-size: 15px;
   line-height: 1.5;
+}
+
+.field-group textarea {
+  min-height: 110px;
+  resize: vertical;
 }
 
 .upload-target {
@@ -1778,7 +1798,6 @@ code {
 /* Responsive Breakpoints */
 @media (max-width: 860px) {
   .checks-layout,
-  .demo-two-col,
   .install-grid,
   .banner-specimen-grid,
   .redaction-example-row {
