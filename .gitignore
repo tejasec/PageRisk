@@ -7,5 +7,9 @@ dist/
 *.pem
 *.key
 .DS_Store
-.vercel
-.env*
+tmp-screenshots*
+capture-*.mjs
+capture-*.js
+About the event.md
+Project Base.md
+DESIGN.md

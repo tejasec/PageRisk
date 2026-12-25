@@ -1,60 +1,86 @@
-# PageRisk — AI Scam Shield & Live Web Vulnerability Guard
+# PageRisk
 
-> **PromptWars x Sphoorthy Engineering College** (Hack2Skill / Google for Developers – Build with AI)  
-> **Live Hub, Checker & Simulator (Vercel):** https://pagerisk.vercel.app  
-> **Chrome MV3 Extension (.zip):** [Download v1.0.0 Release Bundle](https://github.com/tejasec/PageRisk/releases/download/v1.0.0/pagerisk-extension.zip) · [Direct Vercel Zip](https://pagerisk.vercel.app/pagerisk-extension.zip)  
-> **Demo Video (2 min):** `[ADD_DEMO_VIDEO_LINK_HERE]`  
-> **Screenshots:** `[ADD_SCREENSHOT_CHECK.png]` · `[ADD_SCREENSHOT_POPUP.png]` · `[ADD_SCREENSHOT_FRICTION.png]`
+Calm, local-first Chrome Manifest V3 extension and companion web checker for spotting page vulnerabilities, explaining scam signals, and preventing risky actions before harm happens.
 
-**PageRisk** is a calm decision-support **Chrome Manifest V3 extension** and companion web checker that works across any webpage, link, message, email, offer, or screenshot—answering three questions in seconds: **Is this risky? Why? What should I do now?**
+- **Live Web Checker & Simulator:** https://pagerisk.vercel.app
+- **Chrome MV3 Extension (.zip):** [Download v1.0.0 Release](https://github.com/tejasec/PageRisk/releases/download/v1.0.0/pagerisk-extension.zip)
 
 ---
 
-## Problem Statement Alignment
+## Screenshots
 
-| Scam Vector | Detect (4-Pillar Local + Gemini) | Explain (Calm Progressive Cards) | Prevent (Pre-Action Friction) |
-| --- | --- | --- | --- |
-| **Phishing Messages** (SMS / WhatsApp / DMs) | Flags urgency/OTP hooks, registration-fee demands, and shortened links (`bit.ly`, etc.) | Separates **Detected Facts** (`Strong` / `Moderate` / `Context needed` + source badges) from **AI Interpretation** | Intercepts clicks on suspicious CTA links before leaving the page |
-| **Fraudulent Websites** (Fake Bank / HTTP Portals) | Detects lookalike domains (`paypa1`), Punycode, `@` URL tricks, unencrypted HTTP forms, hidden autofill traps, and 3rd-party script surface | Displays plain-English **What Bad Can Happen** cards (*Account Takeover*, *Network Eavesdropping*) | Blocks risky `submit` and sensitive `paste` events with a consequence-explicit **[Do not proceed (Stay safe)]** modal |
-| **Fake Offers** (UPI Cashback / Prize Scams) | Spots fake prize countdowns, `"enter UPI PIN to receive"` traps, and `₹1 verification fee` patterns | Tailors **What to do** steps (verify in official UPI/bank app, never enter PIN to receive) | Halts form submission and claim clicks before credentials/PINs leave |
-| **Suspicious Emails** (Webmail Phishing) | Evaluates message containers inside trusted hosts (`mail.google.com`) independently of the host domain | Reveals disguised destination URLs (`hxxps://...`) and authority impersonation | Intercepts spoofed `<a>` links whose visible text hides a different `href` domain |
-| **Social Engineering** (Advance-Fee / Impersonation) | Scores 4 manipulation tactic groups with official-domain damping; never overpromises (`"No strong scam signals found"`, never `"100% safe"`) | Quiet `PageRisk` corner pill on low-exposure sites; expandable **Technical Details** drawer | Forces an informed pause-and-confirm step before high-risk actions execute |
+### Web Checker — High-Risk Verdict, Evidence & Guided Actions
+![PageRisk web checker showing a High Risk verdict, masked PII count, expandable evidence signals, guided next steps, and recent checks](./docs/screenshots/check-high-risk.png)
 
----
+### Interactive Browser Scenario Simulator
+![PageRisk live browser page simulator with 5 switchable scenarios and telemetry strip](./docs/screenshots/simulator-popup.png)
 
-## Architecture Overview
+### Pre-Action Friction Modal (In-Page Extension Preview)
+![PageRisk Shadow DOM pre-action friction modal pausing a cross-origin credential form submission](./docs/screenshots/friction-modal.png)
 
-1. **4-Pillar Local Engine (`src/core/heuristics.ts`, <50 ms):**  
-   Evaluates **Credentials & Forms**, **Links & Domain**, **Page & 3rd-Party Surface**, and **Scam / Social Engineering**, assigning signal strengths (`Strong`, `Moderate`, `Context needed`), source tags (`URL signals`, `Domain signals`, `Language patterns`, `Page structure`), inferred scenario (`phishing`, `upi-kyc`, `fake-job`, `investment-crypto`, `counterfeit-shopping`, `romance-scam`, `impersonation`), and tailored guided steps.
-2. **Privacy Redactor & Local-Only Mode (`src/core/redactor.ts`):**  
-   Masks `<input>` values, emails, phone numbers, Aadhaar/PAN-like IDs, bank account numbers, payment cards, OTPs, and URL query tokens before optional cloud review—with an explicit **Local-Only Mode** toggle.
-3. **Gemini Deep & Multimodal Review (`src/core/gemini.ts`):**  
-   Calls Gemini (`gemini-3.5-flash-lite` default, configurable to `gemini-3.8-flash` or custom model) for text or uploaded screenshots when Local-Only Mode is off and a key is set, with deterministic Stage 1 fallback.
-4. **Chrome MV3 Extension & Companion Hub (`src/extension/`, `src/ui/`, `src/sandbox/`):**  
-   - **Check Workspace:** Unified tabs (**Paste message** | **Check link** | **Upload screenshot** | **Check email** | **Check offer/listing**), **Analyze for scams** CTA, progressive 4-card results, **[Copy safe advice]**, **[Report scam]** evidence download, local feedback bar, and **Recent checks**.
-   - **Live Extension + Simulator:** Side-by-side popup preview, 5 realistic scenarios, **Privacy Inspector**, Shadow DOM Alert Card / Safe Pill, and Pre-Action Friction.
+### Mobile Responsive Check View
+<img src="./docs/screenshots/check-mobile.png" alt="PageRisk mobile view showing the single-column checker and High Risk verdict" width="320" />
 
 ---
 
-## 30-Second Judge Guide
+## What It Does
 
-### Option A: Live Vercel Hub & Checker (Zero Install)
-1. Open https://pagerisk.vercel.app (or run `npm run dev` locally).
-2. Use the top **Check** section to analyze messages, links, emails, offers, or blurred screenshots—or click one of the quick examples.
-3. Scroll to the **Live Browser Extension & Vulnerability Simulator** to test all 5 live webpage scenarios and the side-by-side **PageRisk** popup preview.
-
-### Option B: Install the Chrome MV3 Extension (`.zip`)
-1. Download the extension zip from [GitHub Releases](https://github.com/tejasec/PageRisk/releases/download/v1.0.0/pagerisk-extension.zip) or click **Download Chrome Extension (.zip)** at https://pagerisk.vercel.app/pagerisk-extension.zip, then unzip it.
-2. Open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked** on the unzipped folder.
-3. Reload the PageRisk Hub (`Live Chrome Extension Detected`) or browse any live site.
+- **Local-first vulnerability check (`<50 ms`):** Evaluates pages, links, emails, offers, and pasted messages across four pillars—**Credentials & Forms**, **Links & Domain**, **Page & 3rd-Party Surface**, and **Scam / Social Engineering**—with zero network requirement for detection.
+- **Evidence-first risk breakdown:** Separates deterministic **Detected Facts** (`Strong`, `Moderate`, or `Context needed` with source tags) from optional **AI Interpretation**, paired with plain-English *What Bad Can Happen* summaries and scenario-tailored *What to Do* steps.
+- **Pre-action friction:** Intercepts risky form submissions, suspicious link clicks, and sensitive field pastes with an isolated Shadow DOM confirmation modal before data leaves the browser. The floating in-page overlay stays **disabled by default** in both the web preview and extension settings until you turn it on.
+- **PII & ID redaction:** Masks `<input>` values, emails, phone numbers, Aadhaar/PAN-like IDs, bank account numbers, payment cards, OTPs, and URL query tokens locally before any optional cloud review. **Local-Only Mode** is enabled by default on the web checker.
+- **Optional Gemini AI review:** Supports user-supplied Gemini API keys (`gemini-3.5-flash-lite` default, configurable to `gemini-3.8-flash` or a custom model ID) for deeper text and uploaded screenshot analysis, with automatic fallback to local heuristics when no key is set or a request fails.
+- **Calm light-first design:** Uses a neutral, high-contrast light palette by default with an optional dark-navy theme toggle in both the web app and extension popup.
 
 ---
 
-## Local Development & Verification
+## Quick Start
+
+### Install the Chrome MV3 Extension (Unpacked)
+
+1. Download and unzip [`pagerisk-extension.zip`](https://github.com/tejasec/PageRisk/releases/download/v1.0.0/pagerisk-extension.zip).
+2. Open `chrome://extensions` in Chrome and enable **Developer mode**.
+3. Click **Load unpacked** and select the unzipped folder.
+
+The extension toolbar popup provides the live page briefing, trust allowlist, theme toggle, **Privacy & AI Settings** (API key, model selector, Local-Only Mode, and the optional **In-Page Overlay** toggle).
+
+### Run Locally
+
+Requires Node.js 20+.
 
 ```bash
+git clone https://github.com/tejasec/PageRisk.git
+cd PageRisk
 npm install
-npm test        # Runs Vitest unit tests (heuristics, redactor, Gemini client)
-npm run build   # Typechecks & builds dist/sandbox/, dist/extension/, and pagerisk-extension.zip
-npm run dev     # Starts local Vite dev server
+npm test        # Run Vitest unit tests (heuristics, redactor, Gemini client)
+npm run build   # Typecheck and build dist/sandbox/, dist/extension/, and pagerisk-extension.zip
+npm run dev     # Start local Vite dev server for the web checker
 ```
+
+---
+
+## Architecture
+
+A single TypeScript + Vite codebase builds both the web app (`dist/sandbox/`) and the unpacked Chrome MV3 extension (`dist/extension/` + `dist/sandbox/pagerisk-extension.zip`) from a shared core:
+
+- `src/core/` — Deterministic detection engine (`heuristics.ts`), local PII/ID redactor (`redactor.ts`), Gemini REST client with fallback (`gemini.ts`), interactive scenarios (`scenarios.ts`), and shared types (`types.ts`).
+- `src/ui/` — Shadow DOM isolated components: alert/pill overlay (`overlay.ts`), pre-action friction modal (`friction.ts`), and element trap highlighter (`highlighter.ts`).
+- `src/extension/` — MV3 manifest (`manifest.json`), background service worker (`background.ts`), content script (`content.ts`), and toolbar popup (`popup.html`, `popup.css`, `popup.ts`).
+- `src/sandbox/` — Standalone web checker and interactive scenario simulator (`index.html`, `main.ts`, `styles.css`).
+- `scripts/build-extension.mjs` — Bundles the extension and packages `dist/sandbox/pagerisk-extension.zip`.
+- `tests/` — Vitest suites covering heuristics, redaction, and Gemini fallback behavior.
+
+---
+
+## Privacy & Limitations
+
+- **No backend database or tracking:** PageRisk has no server, account system, or analytics. Settings, trusted domains, theme choice, and recent web checks stay in local browser storage (`localStorage` / `chrome.storage.local`).
+- **Local-Only Mode:** Leave **Local-Only Mode** checked (or omit an API key) to keep 100% of text and screenshot previews inside your browser.
+- **No guarantees of 100% safety:** PageRisk never claims a page or message is `"100% safe"`. Clean checks report `"No strong scam signals found"` as a reminder to keep verifying payments, links, and unexpected requests independently.
+- **Browser restrictions:** Chrome prevents extensions from running on internal pages such as `chrome://` or the Chrome Web Store, and cross-origin `<iframe>` internals remain inaccessible under browser Same-Origin Policy.
+
+---
+
+## License
+
+Released under the [MIT License](./LICENSE).

@@ -1,9 +1,7 @@
-# AI Scam Shield — Design Document
+# PageRisk — Design Document
 
 **Date:** 2026-12-06  
-**Event:** PromptWars x Sphoorthy Engineering College (Hack2Skill / Google for Developers – Build with AI)  
-**Submission Window:** 06 Dec 2026, 10:00 AM – 11:59 PM IST (Solo)  
-**Project Size:** Full project (Chrome MV3 Extension + Shared Detection/AI Core + Bundled Demo Sandbox)
+**Project Scope:** Chrome MV3 Extension + Shared Detection/AI Core + Bundled Interactive Sandbox
 
 ---
 
@@ -25,7 +23,7 @@ Traditional browser warnings (such as Chrome Safe Browsing) rely primarily on kn
 - **Instant, private two-stage pipeline:** Run deterministic DOM/URL/text checks locally in <50 ms so benign pages never leave the browser; escalate only flagged, PII-redacted snippets to Gemini for deep tactical analysis.
 - **In-page clarity:** Render an isolated Shadow DOM alert card + inline highlights on offending phrases/links without breaking page layout.
 - **Pre-action friction:** Intercept high/medium-risk form submissions, sensitive pastes, and flagged link clicks with an informed "Wait — this looks unsafe" confirmation step before the action executes.
-- **Out-of-the-box judge demoability:** Include a bundled Demo Sandbox containing realistic scam scenarios and a safe control page—supporting both real extension testing and a zero-install interactive preview mode, plus deterministic fallback explanations when no Gemini API key is configured.
+- **Out-of-the-box demoability:** Include a bundled Demo Sandbox containing realistic scam scenarios and a safe control page—supporting both real extension testing and a zero-install interactive preview mode, plus deterministic fallback explanations when no Gemini API key is configured.
 
 ### Non-Goals
 - Sending full browsing history or unflagged page DOMs to an external cloud backend.
@@ -43,9 +41,8 @@ Traditional browser warnings (such as Chrome Safe Browsing) rely primarily on kn
 
 ## 3. Constraints
 
-- **Timeline:** Solo hackathon build; implementation, unit tests, and live Chromium verification must finish cleanly well before **11:59 PM IST on 06 Dec 2026**.
 - **Manifest V3 Compliance:** No remote executable code; API calls happen only in the isolated extension background service worker (never in untrusted page scripts); all injected page UI uses `textContent` and Shadow DOM isolation.
-- **Zero-Key Resilience:** Judges must be able to experience alerts, explanations, highlights, and pre-action friction immediately even without adding a Gemini API key, while configuring a Gemini key unlocks rich LLM tactic analysis and safe-reply suggestions.
+- **Zero-Key Resilience:** Users can experience alerts, explanations, highlights, and pre-action friction immediately even without adding a Gemini API key, while configuring a Gemini key unlocks rich LLM tactic analysis and safe-reply suggestions.
 
 ---
 
@@ -53,9 +50,9 @@ Traditional browser warnings (such as Chrome Safe Browsing) rely primarily on kn
 
 | Approach | How It Works | Tradeoffs | Decision |
 | --- | --- | --- | --- |
-| **1. Local-First Chrome Extension (MV3) + Gemini API + Bundled Demo Sandbox** | Instant local DOM/URL scanner arms friction immediately; background worker sends sanitized flagged snippets to Gemini (with local fallback); bundled web playground tests real extension & offers zero-install preview. | Fast, private, works with or without a key, easy for judges to verify; skips server-side WHOIS/redirect lookups to avoid backend deployment overhead. | **Chosen** |
+| **1. Local-First Chrome Extension (MV3) + Gemini API + Bundled Demo Sandbox** | Instant local DOM/URL scanner arms friction immediately; background worker sends sanitized flagged snippets to Gemini (with local fallback); bundled web playground tests real extension & offers zero-install preview. | Fast, private, works with or without a key, easy to verify; skips server-side WHOIS/redirect lookups to avoid backend deployment overhead. | **Chosen** |
 | **2. Thin Chrome Extension + Hosted Backend Risk API** | Extension ships DOM/URL payloads to a Node server for redirect/DNS checks + Gemini calls. | Keeps API key server-side and enables CORS-free redirect checks, but adds deployment risk, latency before friction arms, and off-device data exposure. | Rejected |
-| **3. 100% Standalone Client Extension (Rules + Chrome Built-in AI)** | Pure MV3 extension using heuristics and experimental `LanguageModel` (Gemini Nano) with no external API or demo site. | Maximum locality, but Chrome Built-in AI requires special browser flags/model downloads missing on most judge machines, and lacks a guided demo testbed. | Rejected |
+| **3. 100% Standalone Client Extension (Rules + Chrome Built-in AI)** | Pure MV3 extension using heuristics and experimental `LanguageModel` (Gemini Nano) with no external API or demo site. | Maximum locality, but Chrome Built-in AI requires special browser flags/model downloads missing on most browsers, and lacks a guided demo testbed. | Rejected |
 
 ---
 
