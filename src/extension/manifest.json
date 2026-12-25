@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "PageRisk",
   "version": "1.0.0",
-  "description": "PageRisk — AI Scam Shield & Live Web Vulnerability Guard. Detects scams, explains risks calmly, and prevents harm before you click.",
+  "description": "Calm, local-first Chrome MV3 extension that reveals page vulnerabilities, explains scam signals, and adds pre-action friction before risky clicks.",
   "permissions": [
     "activeTab",
     "storage"

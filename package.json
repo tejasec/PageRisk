@@ -1,9 +1,10 @@
 {
   "name": "pagerisk",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
-  "description": "PageRisk — AI Scam Shield & Live Web Vulnerability Guard: detects scams, explains risks calmly, and prevents harm.",
+  "description": "Calm, local-first Chrome MV3 extension and web checker that reveals page vulnerabilities, explains scam signals, and adds pre-action friction before risky clicks.",
   "scripts": {
     "dev": "vite --config vite.sandbox.config.ts",
     "build": "tsc --noEmit && vite build --config vite.sandbox.config.ts && node scripts/build-extension.mjs",
