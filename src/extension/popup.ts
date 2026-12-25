@@ -31,6 +31,7 @@ const settingsToggleBtn = document.getElementById('settings-toggle-btn') as HTML
 const settingsDrawer = document.getElementById('settings-drawer') as HTMLElement;
 
 const localOnlyCheckbox = document.getElementById('local-only-checkbox') as HTMLInputElement;
+const overlayToggleCheckbox = document.getElementById('overlay-toggle-checkbox') as HTMLInputElement;
 const apiKeyInput = document.getElementById('api-key-input') as HTMLInputElement;
 const modelSelect = document.getElementById('model-select') as HTMLSelectElement;
 const modelInput = document.getElementById('model-input') as HTMLInputElement;
@@ -259,10 +260,12 @@ async function loadSettings(): Promise<void> {
     'geminiModel',
     'trustedDomains',
     'localOnlyMode',
+    'pageriskOverlayEnabled',
     'pageriskTheme',
   ]);
   applyTheme(data.pageriskTheme === 'dark' ? 'dark' : 'light');
   localOnlyCheckbox.checked = Boolean(data.localOnlyMode);
+  overlayToggleCheckbox.checked = data.pageriskOverlayEnabled === true;
   apiKeyInput.value = typeof data.geminiApiKey === 'string' ? data.geminiApiKey : '';
   const savedModel =
     typeof data.geminiModel === 'string' && data.geminiModel.trim()
@@ -319,6 +322,19 @@ settingsToggleBtn.addEventListener('click', () => {
 
 localOnlyCheckbox.addEventListener('change', () => {
   void chrome.storage.local.set({ localOnlyMode: localOnlyCheckbox.checked });
+});
+
+overlayToggleCheckbox.addEventListener('change', () => {
+  const enabled = overlayToggleCheckbox.checked;
+  void (async () => {
+    await chrome.storage.local.set({ pageriskOverlayEnabled: enabled });
+    const tab = await getActiveTab();
+    if (tab?.id) {
+      await chrome.tabs
+        .sendMessage(tab.id, { type: 'SET_OVERLAY_ENABLED', enabled })
+        .catch(() => null);
+    }
+  })();
 });
 
 saveKeyBtn.addEventListener('click', () => {

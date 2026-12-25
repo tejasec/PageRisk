@@ -187,6 +187,7 @@ themeToggleBtn.addEventListener('click', () => {
 function initSettings(): void {
   const savedTheme = localStorage.getItem(THEME_STORAGE) === 'dark' ? 'dark' : 'light';
   applyTheme(savedTheme);
+  previewToggle.checked = false;
 
   const savedKey = localStorage.getItem(KEY_STORAGE) ?? '';
   geminiKeyInput.value = savedKey;
@@ -262,7 +263,7 @@ function syncExtensionDetection(): void {
     friction = null;
   } else {
     previewToggle.disabled = false;
-    previewLabel.textContent = 'In-Page Overlay';
+    previewLabel.textContent = 'Chrome Extension Preview (before downloading)';
     previewToggleChip.classList.remove('hidden');
     extStatusPill.classList.remove('live');
     extStatusText.textContent = 'Preview mode';

@@ -6,11 +6,13 @@ import { attachPreActionFriction, type FrictionController } from '../ui/friction
 import { createAlertOverlay, type OverlayController } from '../ui/overlay';
 
 const STORAGE_TRUSTED_KEY = 'trustedDomains';
+const STORAGE_OVERLAY_KEY = 'pageriskOverlayEnabled';
 
 let currentHeuristic: HeuristicResult | null = null;
 let currentAnalysis: AnalysisResult | null = null;
 let currentRedactedCount = 0;
 let highlightsEnabled = true;
+let overlayEnabled = false;
 let overlay: OverlayController | null = null;
 let friction: FrictionController | null = null;
 let dismissedForKey = '';
@@ -62,6 +64,15 @@ async function getTrustedDomains(): Promise<string[]> {
   }
 }
 
+async function getOverlayEnabled(): Promise<boolean> {
+  try {
+    const res = await chrome.storage.local.get(STORAGE_OVERLAY_KEY);
+    return res[STORAGE_OVERLAY_KEY] === true;
+  } catch {
+    return false;
+  }
+}
+
 async function addTrustedDomain(hostname: string): Promise<void> {
   const existing = await getTrustedDomains();
   if (!existing.includes(hostname)) {
@@ -82,7 +93,10 @@ async function toggleTrustedDomain(hostname: string): Promise<boolean> {
 }
 
 function ensureControllers(isSandbox: boolean, highlightRoot: Document | HTMLElement): void {
-  if (!overlay) {
+  if (!overlayEnabled) {
+    overlay?.destroy();
+    overlay = null;
+  } else if (!overlay) {
     overlay = createAlertOverlay({
       targetHighlightRoot: highlightRoot,
       initialHighlights: highlightsEnabled,
@@ -117,10 +131,15 @@ async function runScan(forceDeepScan = false): Promise<{
   analysis: AnalysisResult;
   redactedCount: number;
   highlightsEnabled: boolean;
+  overlayEnabled: boolean;
   isTrusted: boolean;
 }> {
   const target = getScanTarget();
-  const trustedDomains = await getTrustedDomains();
+  const [trustedDomains, storedOverlayEnabled] = await Promise.all([
+    getTrustedDomains(),
+    getOverlayEnabled(),
+  ]);
+  overlayEnabled = storedOverlayEnabled;
 
   const heuristic = analyzePage(target.root, {
     url: target.url,
@@ -176,6 +195,7 @@ async function runScan(forceDeepScan = false): Promise<{
     analysis: currentAnalysis,
     redactedCount: currentRedactedCount,
     highlightsEnabled,
+    overlayEnabled,
     isTrusted: trustedDomains.includes(heuristic.hostname),
   };
 }
@@ -191,6 +211,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
           analysis: currentAnalysis!,
           redactedCount: currentRedactedCount,
           highlightsEnabled,
+          overlayEnabled,
           isTrusted: trusted.includes(currentHeuristic!.hostname),
         });
       });
@@ -210,6 +231,18 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     highlightsEnabled = !highlightsEnabled;
     overlay?.setHighlightEnabled(highlightsEnabled);
     sendResponse({ highlightsEnabled });
+    return false;
+  }
+
+  if (message.type === 'SET_OVERLAY_ENABLED') {
+    overlayEnabled = Boolean((message as { enabled?: boolean }).enabled);
+    dismissedForKey = '';
+    const target = getScanTarget();
+    ensureControllers(target.isSandbox, target.root);
+    if (overlayEnabled && currentHeuristic && currentAnalysis) {
+      overlay?.render(currentHeuristic, currentAnalysis, { redactedCount: currentRedactedCount });
+    }
+    sendResponse({ overlayEnabled });
     return false;
   }
 

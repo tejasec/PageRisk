@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PageRisk — AI Scam Shield &amp; Live Web Guard</title>
+    <title>PageRisk — Local-First Web Vulnerability &amp; Scam Guard</title>
     <link rel="stylesheet" href="./popup.css" />
   </head>
   <body>
@@ -80,6 +80,10 @@
         <label class="toggle-row">
           <input type="checkbox" id="local-only-checkbox" />
           <span>Local-Only Mode (never send text to cloud)</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="overlay-toggle-checkbox" />
+          <span>In-Page Overlay (show floating card on visited pages)</span>
         </label>
         <label class="field-label" for="api-key-input">Gemini API Key (Stored Locally)</label>
         <div class="row">
